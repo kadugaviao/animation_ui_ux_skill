@@ -26,6 +26,13 @@
 - Quantas capturas o agente abriu, e quantas delas de cenas presas, para saber se menos inspeção visual cria ponto cego.
 - A skill é copiada para o teste **sem** esta pasta, que contém as tarefas e os achados.
 
+## Briefings dos pares
+
+- `ab-corda-solta/prompt.md`: neutro, não cita o gatilho das animações. Mede se a skill diversifica o movimento e se serve a outro setor.
+- `ab-clinica/prompt.md`: congelado, pede animação ligada ao scroll. Serve de regressão contra a v2.
+- Resultados de briefings diferentes não se somam.
+- Pastas com nome neutro, um lado por vez, mesmo modelo, sorteio independente por par.
+
 ## Portabilidade
 
 Rodar cada tarefa com e sem a skill, em pelo menos dois clientes: um que carregue `SKILL.md` e um que entre por `AGENTS.md`. Passa quando as verificações objetivas dão o mesmo resultado nos dois.
