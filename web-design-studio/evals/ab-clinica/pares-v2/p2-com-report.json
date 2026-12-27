@@ -1,0 +1,253 @@
+{
+  "url": "http://127.0.0.1:5752/",
+  "date": "2026-12-27T02:52:44.058Z",
+  "justified": [],
+  "results": [
+    {
+      "check": "LCP",
+      "where": "360x800",
+      "status": "passou",
+      "detail": "124 ms"
+    },
+    {
+      "check": "CLS",
+      "where": "360x800",
+      "status": "passou",
+      "detail": "0.000"
+    },
+    {
+      "check": "TBT (proxy de INP)",
+      "where": "360x800",
+      "status": "passou",
+      "detail": "0 ms"
+    },
+    {
+      "check": "Scroll horizontal",
+      "where": "360x800",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Console e rede",
+      "where": "360x800",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "LCP",
+      "where": "768x1024",
+      "status": "passou",
+      "detail": "124 ms"
+    },
+    {
+      "check": "CLS",
+      "where": "768x1024",
+      "status": "passou",
+      "detail": "0.001"
+    },
+    {
+      "check": "TBT (proxy de INP)",
+      "where": "768x1024",
+      "status": "passou",
+      "detail": "0 ms"
+    },
+    {
+      "check": "Scroll horizontal",
+      "where": "768x1024",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Console e rede",
+      "where": "768x1024",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "LCP",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": "96 ms"
+    },
+    {
+      "check": "CLS",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": "0.001"
+    },
+    {
+      "check": "TBT (proxy de INP)",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": "0 ms"
+    },
+    {
+      "check": "Scroll horizontal",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Console e rede",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "LCP",
+      "where": "1920x1080",
+      "status": "passou",
+      "detail": "104 ms"
+    },
+    {
+      "check": "CLS",
+      "where": "1920x1080",
+      "status": "passou",
+      "detail": "0.000"
+    },
+    {
+      "check": "TBT (proxy de INP)",
+      "where": "1920x1080",
+      "status": "passou",
+      "detail": "0 ms"
+    },
+    {
+      "check": "Scroll horizontal",
+      "where": "1920x1080",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Console e rede",
+      "where": "1920x1080",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Peso de JS",
+      "where": "1280x720",
+      "status": "info",
+      "detail": "75 KB gzip em 1 arquivo(s), sem contar script embutido no HTML"
+    },
+    {
+      "check": "LCP",
+      "where": "360x800, 4G lenta e CPU 4x",
+      "status": "passou",
+      "detail": "924 ms (mediana de 904, 928, 924)"
+    },
+    {
+      "check": "TBT (proxy de INP)",
+      "where": "360x800, 4G lenta e CPU 4x",
+      "status": "passou",
+      "detail": "0 ms; 15 ms contando antes do primeiro conteúdo"
+    },
+    {
+      "check": "Sem WebGL",
+      "where": "1280x720",
+      "status": "N/A",
+      "detail": "página não usa WebGL/WebGPU"
+    },
+    {
+      "check": "Canvas contínuo",
+      "where": "360x800",
+      "status": "N/A",
+      "detail": "sem canvas"
+    },
+    {
+      "check": "Desenho escondido",
+      "where": "360x800",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Cena presa",
+      "where": "360x800",
+      "status": "revisar",
+      "detail": "confira início, meio e fim: 360x800-cena-1-inicio.png, 360x800-cena-1-meio.png, 360x800-cena-1-fim.png"
+    },
+    {
+      "check": "Desenho escondido",
+      "where": "1920x1080",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Cena presa",
+      "where": "1920x1080",
+      "status": "revisar",
+      "detail": "confira início, meio e fim: 1920x1080-cena-1-inicio.png, 1920x1080-cena-1-meio.png, 1920x1080-cena-1-fim.png"
+    },
+    {
+      "check": "Desenho escondido",
+      "where": "768x1024",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Cena presa",
+      "where": "768x1024",
+      "status": "revisar",
+      "detail": "confira início, meio e fim: 768x1024-cena-1-inicio.png, 768x1024-cena-1-meio.png, 768x1024-cena-1-fim.png"
+    },
+    {
+      "check": "Desenho escondido",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Cena presa",
+      "where": "1280x720",
+      "status": "revisar",
+      "detail": "confira início, meio e fim: 1280x720-cena-1-inicio.png, 1280x720-cena-1-meio.png, 1280x720-cena-1-fim.png"
+    },
+    {
+      "check": "Conteúdo",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Contraste",
+      "where": "360x800",
+      "status": "revisar",
+      "detail": "\"214\": texto não cabe inteiro na tela; \"Gatos de um lado, cães do outr\": texto não cabe inteiro na tela; \"Cada um espera no seu ambiente\": texto não cabe inteiro na tela; \"A consulta dura 40 minutos\": texto não cabe inteiro na tela; \"Toda consulta, não só a primei\": texto não cabe inteiro na tela"
+    },
+    {
+      "check": "Movimento reduzido",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Contraste",
+      "where": "768x1024",
+      "status": "revisar",
+      "detail": "\"214\": texto não cabe inteiro na tela; \"Gatos de um lado, cães do outr\": texto não cabe inteiro na tela; \"Cada um espera no seu ambiente\": texto não cabe inteiro na tela; \"A consulta dura 40 minutos\": texto não cabe inteiro na tela; \"Toda consulta, não só a primei\": texto não cabe inteiro na tela"
+    },
+    {
+      "check": "Contraste",
+      "where": "1280x720",
+      "status": "revisar",
+      "detail": "\"214\": 4% da área abaixo de 3:1 (pior 1.0:1); \"Gatos de um lado, cães do outr\": texto não cabe inteiro na tela; \"Cada um espera no seu ambiente\": texto não cabe inteiro na tela; \"A consulta dura 40 minutos\": texto não cabe inteiro na tela; \"Toda consulta, não só a primei\": texto não cabe inteiro na tela"
+    },
+    {
+      "check": "Foco por teclado",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": "19 elementos percorridos"
+    },
+    {
+      "check": "Contraste",
+      "where": "1920x1080",
+      "status": "revisar",
+      "detail": "\"214\": 4% da área abaixo de 3:1 (pior 1.0:1); \"A consulta dura 40 minutos\": texto não cabe inteiro na tela; \"Toda consulta, não só a primei\": texto não cabe inteiro na tela; \"No exame, você fica junto\": texto não cabe inteiro na tela; \"O tutor acompanha os exames. S\": texto não cabe inteiro na tela"
+    },
+    {
+      "check": "Peso do GLB",
+      "where": "página",
+      "status": "N/A",
+      "detail": "nenhum .glb carregado"
+    }
+  ]
+}

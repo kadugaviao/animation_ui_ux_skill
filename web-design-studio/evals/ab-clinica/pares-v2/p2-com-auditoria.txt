@@ -1,0 +1,43 @@
+PASSOU               LCP [360x800] 124 ms
+PASSOU               CLS [360x800] 0.000
+PASSOU               TBT (proxy de INP) [360x800] 0 ms
+PASSOU               Scroll horizontal [360x800] 
+PASSOU               Console e rede [360x800] 
+PASSOU               LCP [768x1024] 124 ms
+PASSOU               CLS [768x1024] 0.001
+PASSOU               TBT (proxy de INP) [768x1024] 0 ms
+PASSOU               Scroll horizontal [768x1024] 
+PASSOU               Console e rede [768x1024] 
+PASSOU               LCP [1280x720] 96 ms
+PASSOU               CLS [1280x720] 0.001
+PASSOU               TBT (proxy de INP) [1280x720] 0 ms
+PASSOU               Scroll horizontal [1280x720] 
+PASSOU               Console e rede [1280x720] 
+PASSOU               LCP [1920x1080] 104 ms
+PASSOU               CLS [1920x1080] 0.000
+PASSOU               TBT (proxy de INP) [1920x1080] 0 ms
+PASSOU               Scroll horizontal [1920x1080] 
+PASSOU               Console e rede [1920x1080] 
+INFO                 Peso de JS [1280x720] 75 KB gzip em 1 arquivo(s), sem contar script embutido no HTML
+PASSOU               LCP [360x800, 4G lenta e CPU 4x] 924 ms (mediana de 904, 928, 924)
+PASSOU               TBT (proxy de INP) [360x800, 4G lenta e CPU 4x] 0 ms; 15 ms contando antes do primeiro conteúdo
+N/A                  Sem WebGL [1280x720] página não usa WebGL/WebGPU
+N/A                  Canvas contínuo [360x800] sem canvas
+PASSOU               Desenho escondido [360x800] 
+REVISAR              Cena presa [360x800] confira início, meio e fim: 360x800-cena-1-inicio.png, 360x800-cena-1-meio.png, 360x800-cena-1-fim.png
+PASSOU               Desenho escondido [1920x1080] 
+REVISAR              Cena presa [1920x1080] confira início, meio e fim: 1920x1080-cena-1-inicio.png, 1920x1080-cena-1-meio.png, 1920x1080-cena-1-fim.png
+PASSOU               Desenho escondido [768x1024] 
+REVISAR              Cena presa [768x1024] confira início, meio e fim: 768x1024-cena-1-inicio.png, 768x1024-cena-1-meio.png, 768x1024-cena-1-fim.png
+PASSOU               Desenho escondido [1280x720] 
+REVISAR              Cena presa [1280x720] confira início, meio e fim: 1280x720-cena-1-inicio.png, 1280x720-cena-1-meio.png, 1280x720-cena-1-fim.png
+PASSOU               Conteúdo [1280x720] 
+REVISAR              Contraste [360x800] "214": texto não cabe inteiro na tela; "Gatos de um lado, cães do outr": texto não cabe inteiro na tela; "Cada um espera no seu ambiente": texto não cabe inteiro na tela; "A consulta dura 40 minutos": texto não cabe inteiro na tela; "Toda consulta, não só a primei": texto não cabe inteiro na tela
+PASSOU               Movimento reduzido [1280x720] 
+REVISAR              Contraste [768x1024] "214": texto não cabe inteiro na tela; "Gatos de um lado, cães do outr": texto não cabe inteiro na tela; "Cada um espera no seu ambiente": texto não cabe inteiro na tela; "A consulta dura 40 minutos": texto não cabe inteiro na tela; "Toda consulta, não só a primei": texto não cabe inteiro na tela
+REVISAR              Contraste [1280x720] "214": 4% da área abaixo de 3:1 (pior 1.0:1); "Gatos de um lado, cães do outr": texto não cabe inteiro na tela; "Cada um espera no seu ambiente": texto não cabe inteiro na tela; "A consulta dura 40 minutos": texto não cabe inteiro na tela; "Toda consulta, não só a primei": texto não cabe inteiro na tela
+PASSOU               Foco por teclado [1280x720] 19 elementos percorridos
+REVISAR              Contraste [1920x1080] "214": 4% da área abaixo de 3:1 (pior 1.0:1); "A consulta dura 40 minutos": texto não cabe inteiro na tela; "Toda consulta, não só a primei": texto não cabe inteiro na tela; "No exame, você fica junto": texto não cabe inteiro na tela; "O tutor acompanha os exames. S": texto não cabe inteiro na tela
+N/A                  Peso do GLB [página] nenhum .glb carregado
+
+Nada bloqueia a entrega; 8 para revisar. Evidências em audit/p2-com/ (36 s)

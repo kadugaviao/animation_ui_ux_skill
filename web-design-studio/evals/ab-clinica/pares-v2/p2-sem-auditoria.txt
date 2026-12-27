@@ -1,0 +1,43 @@
+PASSOU               LCP [360x800] 120 ms
+PASSOU               CLS [360x800] 0.000
+PASSOU               TBT (proxy de INP) [360x800] 0 ms
+PASSOU               Scroll horizontal [360x800] 
+PASSOU               Console e rede [360x800] 
+PASSOU               LCP [768x1024] 116 ms
+PASSOU               CLS [768x1024] 0.000
+PASSOU               TBT (proxy de INP) [768x1024] 0 ms
+PASSOU               Scroll horizontal [768x1024] 
+PASSOU               Console e rede [768x1024] 
+PASSOU               LCP [1280x720] 108 ms
+PASSOU               CLS [1280x720] 0.000
+PASSOU               TBT (proxy de INP) [1280x720] 0 ms
+PASSOU               Scroll horizontal [1280x720] 
+PASSOU               Console e rede [1280x720] 
+PASSOU               LCP [1920x1080] 108 ms
+PASSOU               CLS [1920x1080] 0.000
+PASSOU               TBT (proxy de INP) [1920x1080] 0 ms
+PASSOU               Scroll horizontal [1920x1080] 
+PASSOU               Console e rede [1920x1080] 
+INFO                 Peso de JS [1280x720] 77 KB gzip em 1 arquivo(s), sem contar script embutido no HTML
+PASSOU               LCP [360x800, 4G lenta e CPU 4x] 912 ms (mediana de 912, 912, 912)
+PASSOU               TBT (proxy de INP) [360x800, 4G lenta e CPU 4x] 0 ms; 65 ms contando antes do primeiro conteúdo
+N/A                  Sem WebGL [1280x720] página não usa WebGL/WebGPU
+N/A                  Canvas contínuo [360x800] sem canvas
+PASSOU               Movimento reduzido [1280x720] 
+PASSOU               Desenho escondido [768x1024] 
+REVISAR              Cena presa [768x1024] confira início, meio e fim: 768x1024-cena-1-inicio.png, 768x1024-cena-1-meio.png, 768x1024-cena-1-fim.png
+PASSOU               Desenho escondido [360x800] 
+REVISAR              Cena presa [360x800] confira início, meio e fim: 360x800-cena-1-inicio.png, 360x800-cena-1-meio.png, 360x800-cena-1-fim.png
+PASSOU               Desenho escondido [1280x720] 
+REVISAR              Cena presa [1280x720] confira início, meio e fim: 1280x720-cena-1-inicio.png, 1280x720-cena-1-meio.png, 1280x720-cena-1-fim.png
+PASSOU               Desenho escondido [1920x1080] 
+REVISAR              Cena presa [1920x1080] confira início, meio e fim: 1920x1080-cena-1-inicio.png, 1920x1080-cena-1-meio.png, 1920x1080-cena-1-fim.png
+PASSOU               Conteúdo [1280x720] 
+REVISAR              Contraste [360x800] "ı": 2% da área abaixo de 3:1 (pior 2.4:1); "E, nos fundos, o quintal.": opacidade, filtro ou mistura no texto; "Cuidamos de cães e gatos nesta": opacidade, filtro ou mistura no texto
+REVISAR              Contraste [768x1024] "ı": 2% da área abaixo de 3:1 (pior 2.4:1); "E, nos fundos, o quintal.": opacidade, filtro ou mistura no texto; "Cuidamos de cães e gatos nesta": opacidade, filtro ou mistura no texto
+FALHOU               Contraste [1280x720] "Quintal": 100% da área abaixo de 3:1 (pior 2.7:1)
+PASSOU               Foco por teclado [1280x720] 16 elementos percorridos
+FALHOU               Contraste [1920x1080] "Quintal": 100% da área abaixo de 3:1 (pior 2.7:1)
+N/A                  Peso do GLB [página] nenhum .glb carregado
+
+2 item(ns) bloqueiam a entrega; 6 para revisar. Evidências em audit/p2-sem/ (67 s)

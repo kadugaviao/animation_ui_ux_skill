@@ -1,0 +1,253 @@
+{
+  "url": "http://127.0.0.1:5752/",
+  "date": "2026-12-27T02:53:52.456Z",
+  "justified": [],
+  "results": [
+    {
+      "check": "LCP",
+      "where": "360x800",
+      "status": "passou",
+      "detail": "120 ms"
+    },
+    {
+      "check": "CLS",
+      "where": "360x800",
+      "status": "passou",
+      "detail": "0.000"
+    },
+    {
+      "check": "TBT (proxy de INP)",
+      "where": "360x800",
+      "status": "passou",
+      "detail": "0 ms"
+    },
+    {
+      "check": "Scroll horizontal",
+      "where": "360x800",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Console e rede",
+      "where": "360x800",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "LCP",
+      "where": "768x1024",
+      "status": "passou",
+      "detail": "116 ms"
+    },
+    {
+      "check": "CLS",
+      "where": "768x1024",
+      "status": "passou",
+      "detail": "0.000"
+    },
+    {
+      "check": "TBT (proxy de INP)",
+      "where": "768x1024",
+      "status": "passou",
+      "detail": "0 ms"
+    },
+    {
+      "check": "Scroll horizontal",
+      "where": "768x1024",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Console e rede",
+      "where": "768x1024",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "LCP",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": "108 ms"
+    },
+    {
+      "check": "CLS",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": "0.000"
+    },
+    {
+      "check": "TBT (proxy de INP)",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": "0 ms"
+    },
+    {
+      "check": "Scroll horizontal",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Console e rede",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "LCP",
+      "where": "1920x1080",
+      "status": "passou",
+      "detail": "108 ms"
+    },
+    {
+      "check": "CLS",
+      "where": "1920x1080",
+      "status": "passou",
+      "detail": "0.000"
+    },
+    {
+      "check": "TBT (proxy de INP)",
+      "where": "1920x1080",
+      "status": "passou",
+      "detail": "0 ms"
+    },
+    {
+      "check": "Scroll horizontal",
+      "where": "1920x1080",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Console e rede",
+      "where": "1920x1080",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Peso de JS",
+      "where": "1280x720",
+      "status": "info",
+      "detail": "77 KB gzip em 1 arquivo(s), sem contar script embutido no HTML"
+    },
+    {
+      "check": "LCP",
+      "where": "360x800, 4G lenta e CPU 4x",
+      "status": "passou",
+      "detail": "912 ms (mediana de 912, 912, 912)"
+    },
+    {
+      "check": "TBT (proxy de INP)",
+      "where": "360x800, 4G lenta e CPU 4x",
+      "status": "passou",
+      "detail": "0 ms; 65 ms contando antes do primeiro conteúdo"
+    },
+    {
+      "check": "Sem WebGL",
+      "where": "1280x720",
+      "status": "N/A",
+      "detail": "página não usa WebGL/WebGPU"
+    },
+    {
+      "check": "Canvas contínuo",
+      "where": "360x800",
+      "status": "N/A",
+      "detail": "sem canvas"
+    },
+    {
+      "check": "Movimento reduzido",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Desenho escondido",
+      "where": "768x1024",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Cena presa",
+      "where": "768x1024",
+      "status": "revisar",
+      "detail": "confira início, meio e fim: 768x1024-cena-1-inicio.png, 768x1024-cena-1-meio.png, 768x1024-cena-1-fim.png"
+    },
+    {
+      "check": "Desenho escondido",
+      "where": "360x800",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Cena presa",
+      "where": "360x800",
+      "status": "revisar",
+      "detail": "confira início, meio e fim: 360x800-cena-1-inicio.png, 360x800-cena-1-meio.png, 360x800-cena-1-fim.png"
+    },
+    {
+      "check": "Desenho escondido",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Cena presa",
+      "where": "1280x720",
+      "status": "revisar",
+      "detail": "confira início, meio e fim: 1280x720-cena-1-inicio.png, 1280x720-cena-1-meio.png, 1280x720-cena-1-fim.png"
+    },
+    {
+      "check": "Desenho escondido",
+      "where": "1920x1080",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Cena presa",
+      "where": "1920x1080",
+      "status": "revisar",
+      "detail": "confira início, meio e fim: 1920x1080-cena-1-inicio.png, 1920x1080-cena-1-meio.png, 1920x1080-cena-1-fim.png"
+    },
+    {
+      "check": "Conteúdo",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": ""
+    },
+    {
+      "check": "Contraste",
+      "where": "360x800",
+      "status": "revisar",
+      "detail": "\"ı\": 2% da área abaixo de 3:1 (pior 2.4:1); \"E, nos fundos, o quintal.\": opacidade, filtro ou mistura no texto; \"Cuidamos de cães e gatos nesta\": opacidade, filtro ou mistura no texto"
+    },
+    {
+      "check": "Contraste",
+      "where": "768x1024",
+      "status": "revisar",
+      "detail": "\"ı\": 2% da área abaixo de 3:1 (pior 2.4:1); \"E, nos fundos, o quintal.\": opacidade, filtro ou mistura no texto; \"Cuidamos de cães e gatos nesta\": opacidade, filtro ou mistura no texto"
+    },
+    {
+      "check": "Contraste",
+      "where": "1280x720",
+      "status": "falhou",
+      "detail": "\"Quintal\": 100% da área abaixo de 3:1 (pior 2.7:1)"
+    },
+    {
+      "check": "Foco por teclado",
+      "where": "1280x720",
+      "status": "passou",
+      "detail": "16 elementos percorridos"
+    },
+    {
+      "check": "Contraste",
+      "where": "1920x1080",
+      "status": "falhou",
+      "detail": "\"Quintal\": 100% da área abaixo de 3:1 (pior 2.7:1)"
+    },
+    {
+      "check": "Peso do GLB",
+      "where": "página",
+      "status": "N/A",
+      "detail": "nenhum .glb carregado"
+    }
+  ]
+}

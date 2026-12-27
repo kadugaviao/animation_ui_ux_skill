@@ -1,0 +1,43 @@
+PASSOU               LCP [360x800] 112 ms
+PASSOU               CLS [360x800] 0.000
+PASSOU               TBT (proxy de INP) [360x800] 0 ms
+PASSOU               Scroll horizontal [360x800] 
+PASSOU               Console e rede [360x800] 
+PASSOU               LCP [768x1024] 116 ms
+PASSOU               CLS [768x1024] 0.001
+PASSOU               TBT (proxy de INP) [768x1024] 0 ms
+PASSOU               Scroll horizontal [768x1024] 
+PASSOU               Console e rede [768x1024] 
+PASSOU               LCP [1280x720] 76 ms
+PASSOU               CLS [1280x720] 0.003
+PASSOU               TBT (proxy de INP) [1280x720] 0 ms
+PASSOU               Scroll horizontal [1280x720] 
+PASSOU               Console e rede [1280x720] 
+PASSOU               LCP [1920x1080] 76 ms
+PASSOU               CLS [1920x1080] 0.004
+PASSOU               TBT (proxy de INP) [1920x1080] 0 ms
+PASSOU               Scroll horizontal [1920x1080] 
+PASSOU               Console e rede [1920x1080] 
+INFO                 Peso de JS [1280x720] 103 KB gzip em 1 arquivo(s), sem contar script embutido no HTML
+PASSOU               LCP [360x800, 4G lenta e CPU 4x] 1000 ms (mediana de 1000, 1076, 1000)
+PASSOU               TBT (proxy de INP) [360x800, 4G lenta e CPU 4x] 0 ms; 0 ms contando antes do primeiro conteúdo
+N/A                  Sem WebGL [1280x720] página não usa WebGL/WebGPU
+PASSOU               Desenho escondido [360x800] 
+REVISAR              Cena presa [360x800] confira início, meio e fim: 360x800-cena-1-inicio.png, 360x800-cena-1-meio.png, 360x800-cena-1-fim.png
+PASSOU               Desenho escondido [1920x1080] 
+REVISAR              Cena presa [1920x1080] confira início, meio e fim: 1920x1080-cena-1-inicio.png, 1920x1080-cena-1-meio.png, 1920x1080-cena-1-fim.png
+PASSOU               Contraste [360x800] 
+PASSOU               Contraste [1920x1080] 
+PASSOU               Desenho escondido [768x1024] 
+REVISAR              Cena presa [768x1024] confira início, meio e fim: 768x1024-cena-1-inicio.png, 768x1024-cena-1-meio.png, 768x1024-cena-1-fim.png
+PASSOU               Contraste [768x1024] 
+PASSOU               Desenho escondido [1280x720] 
+REVISAR              Cena presa [1280x720] confira início, meio e fim: 1280x720-cena-1-inicio.png, 1280x720-cena-1-meio.png, 1280x720-cena-1-fim.png
+PASSOU               Canvas contínuo [360x800] nenhum canvas em loop contínuo
+PASSOU               Conteúdo [1280x720] 
+PASSOU               Contraste [1280x720] 
+PASSOU               Foco por teclado [1280x720] 18 elementos percorridos
+PASSOU               Movimento reduzido [1280x720] 
+N/A                  Peso do GLB [página] nenhum .glb carregado
+
+Nada bloqueia a entrega; 4 para revisar. Evidências em audit/p1-sem/ (38 s)
