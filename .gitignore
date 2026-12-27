@@ -10,3 +10,6 @@ tmp/
 *.tmp
 *.log
 .DS_Store
+
+# Preferências pessoais do Claude Code
+.claude/settings.local.json
