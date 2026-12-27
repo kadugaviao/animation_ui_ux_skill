@@ -19,8 +19,12 @@ select{font:16px Georgia,serif;color:#1c2b22;background:transparent;border:2px s
 .wide-title .sr{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap}
 /* Faixa que segue a rolagem com atraso: o texto branco só é medível depois de assentar. */
 .follow{overflow:hidden}.follow div{position:relative;width:230px;background:#f4f7f2;color:#fff}.follow svg{position:absolute;inset:0;width:100%;height:100%}.follow h3{position:relative;margin:0;padding:20px}
+/* Loop com pausa atrás de texto legível: precisa ser pausado para medir. Entrada curta e finita não é loop. */
+.drift{background:linear-gradient(90deg,#cfe6d8,#e9f3d0,#cfe6d8) 0/200% 100%;animation:drift 4s linear infinite;padding:12px}@keyframes drift{to{background-position:-200% 0}}
+.enter{animation:enter .6s ease-out 2}@keyframes enter{from{transform:translateY(12px)}}
+.still *{animation-play-state:paused!important}button{font:inherit;padding:12px;color:#1c2b22;background:#fff;border:2px solid #1c2b22}button:focus-visible{outline:3px solid #0a5c36;outline-offset:3px}
 .bar{position:fixed;left:16px;bottom:16px;padding:12px 20px;background:#0a5c36;color:#fff}
-@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+@media (prefers-reduced-motion:reduce){.dot,.drift,.enter{animation:none}}
 </style></head><body>
 <section class="hero"><svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#cfe6d8" d="M0 0H400V300H0Z"/><path fill="#e9f3d0" d="M-20 90Q90 10 210 80T430 60V310H-20Z"/><circle fill="#f6dca0" cx="150" cy="70" r="46"/></svg>
 <div><h2>Uma biblioteca aberta até tarde</h2><p>Texto corrido, pequeno e legível, atravessando várias curvas da ilustração ao fundo.</p><label>Serviço <select><option>Empréstimo</option><option>Reserva de sala para grupos</option></select></label></div></section>
@@ -28,6 +32,7 @@ select{font:16px Georgia,serif;color:#1c2b22;background:transparent;border:2px s
 <section class="wide-title"><h2><i class="sr">Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. </i><span>Novo</span></h2><svg viewBox="0 0 110 60" aria-hidden="true"><g><path fill="#0a5c36" d="M0 0H110V60H0Z"/></g></svg></section>
 <section class="follow"><div id="lag"><svg viewBox="0 0 230 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#0a5c36" d="M0 0H230V70H0Z"/></svg><h3>Segue a rolagem</h3></div></section>
 <a class="bar" href="#fim">Reservar</a>
+<section><button type="button" onclick="document.body.classList.toggle('still')">Pausar animações</button><p class="drift">Texto legível sobre fundo que se move devagar.</p><p class="enter">Entrada curta.</p></section>
 <section><h1>Livros para emprestar</h1><p>O acervo inteiro em um só lugar.</p><a href="#fim">Ver horários</a><div class="dot"></div></section>
 <section><canvas id="c"></canvas></section>
 <section id="fim"><h2>Horários</h2><p>De segunda a sábado.</p></section>

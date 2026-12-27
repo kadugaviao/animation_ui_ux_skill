@@ -14,9 +14,9 @@ Núcleo em CLI; um servidor MCP local pode expor o mesmo núcleo aos clientes qu
 ## deal-direction
 
 - **Entradas:** setor, modo e, se existir, o `DESIGN.md` ou guia de marca do projeto atual. Nunca projetos passados.
-- **Saídas:** três direções tipográficas de eixos distintos e estrutura de hero.
+- **Saídas:** direção tipográfica e estrutura de hero.
 - **Restrições:** adaptado de `start.mjs` e `deal.mjs` da Taste Skill (MIT); não roda se o usuário fixou paleta e fontes; nunca sorteia fonte banida.
-- **Pronto quando** *(proposta)*: as três direções diferem em construção, contraste ou época; a mesma semente dá o mesmo resultado.
+- **Pronto quando** *(proposta)*: a mesma semente dá o mesmo resultado.
 
 ## sync-references
 

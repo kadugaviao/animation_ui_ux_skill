@@ -61,3 +61,15 @@ Use dois ou três por projeto e anote o que aproveitar de cada um. Reescreva sem
 | Ativo externo | Blender Skills, FFmpeg | Modelagem offline; transcodificação de vídeo |
 | Descartar | MG Styles 15 | Sem documentação; possível restrição comercial |
 | Descartar | Manim, Librosa, WhisperX, Openverse | Matemática em vídeo, áudio e legendas: fora de interface web |
+
+## 5. Skills que podem complementar
+
+Opcionais. Se alguma estiver instalada, o `DESIGN.md` do projeto continua mandando.
+
+| Skill | Aproveitar | Licença |
+|---|---|---|
+| `frontend-design` (Anthropic) | Duas passagens: plano e autocrítica antes do código | Apache-2.0 |
+| `Impeccable` | 62 regras determinísticas; `critique`, `polish`, `typeset`; modos de superfície | Apache-2.0 ("mundos" Pro pagos) |
+| `Taste Skill` | Variação de layout por setor; antitruncamento; inspeção em 4 larguras | MIT |
+| `UI/UX Pro Max` | Regras de produto, estilo, cor, landing e tipografia | Não confirmada: verificar antes de instalar |
+| `Emil Design Engineering` | Durações, curvas e microinterações | Não confirmada: verificar antes de instalar |

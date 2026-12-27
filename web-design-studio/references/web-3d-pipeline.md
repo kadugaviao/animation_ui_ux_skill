@@ -1,6 +1,25 @@
 # 3D, WebGL/WebGPU e pipeline GLB
 
-Carregar só quando a árvore 3D do `SKILL.md` aprovar o uso.
+Leitura obrigatória antes de escrever `<canvas>`, WebGL/WebGPU ou usar `.glb`.
+
+## 0. Decisão e gates
+
+**Usar 3D?** Pare no primeiro "não":
+1. O modo é Experience, ou Persuade em tech/produto?
+2. WebP/AVIF, SVG e vídeo não comunicam o mesmo?
+3. O fallback estático está definido antes da cena?
+
+Fundo ou hover: shader. Partículas: `three.quarks`. Objeto: GLB pela seção 3.
+
+**Gates.** Falhou um, a etapa não terminou:
+1. `frameloop="demand"` com `invalidate()`. Animação contínua só com todas as condições da seção 5; fora delas, pergunte antes.
+2. `<canvas>` com dimensões reservadas (zero CLS) e WebGL iniciado depois do LCP.
+3. Sem WebGL/WebGPU, ou após `webglcontextlost`, aparece o fallback estático.
+4. Nenhum `.glb` gerado por IA vai para a pasta pública sem `gltf-transform inspect` e otimização. Nunca use `--texture-compress auto`. Proteja malhas skinned e morph targets. O peso respeita a categoria em `references/qa-accessibility.md` §1.
+5. Ferramentas de debug, como `Tweakpane`, só com `NODE_ENV === 'development'`.
+6. Licença do gerador e do modelo conferida: Meshy grátis exige CC BY 4.0; os pesos do Hunyuan3D 2.1 excluem UE, UK e KR.
+
+`<canvas>` 2D pequeno, sem biblioteca, segue os gates 1 e 2 e a seção 5.
 
 ## 1. Render
 

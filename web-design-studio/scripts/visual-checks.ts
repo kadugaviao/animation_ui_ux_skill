@@ -1,4 +1,5 @@
-// Checagens que dependem do que está pintado na tela: contraste sobre ilustração e desenho escondido.
+// Checagens que dependem do que está pintado na tela: contraste, desenho escondido, texto cortado ou apagado, loops e folha de capturas.
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright';
 
@@ -6,9 +7,38 @@ export type Finding = { level: 'falhou' | 'revisar'; detail: string };
 
 // Reprova quando mais que esta fração da área do texto fica abaixo do contraste mínimo.
 export const BAD_AREA = 0.05;
+// Paradas em cada cena presa, em fração da trava. As pontas ficam 1% para dentro.
+export const SCENE_STOPS = [['inicio', 0.01], ['25', 0.25], ['50', 0.5], ['75', 0.75], ['fim', 0.99]] as const;
+// Movimento automático com duração total (duração × iterações) acima disso precisa de pausa.
+export const LOOP_SECONDS = 5;
+// Texto com menos opacidade que isso, numa parada da cena, está apagado.
+export const FADED = 0.6;
 
 type Box = { x: number; y: number; width: number; height: number };
 type Target = { name: string; boxes: Box[]; color: string; need: number; doubt: string };
+
+// Lista o movimento automático longo e só depois pausa o que é infinito; entrada finita segue até o fim.
+export const quietLoops = (page: Page) => page.evaluate((seconds) => {
+  const found: string[] = [];
+  const name = (e: Element) => `<${e.tagName.toLowerCase()}>${e.id ? `#${e.id}` : e.classList[0] ? `.${e.classList[0]}` : ''}`;
+  for (const a of document.getAnimations()) {
+    const effect = a.effect as KeyframeEffect | null;
+    if (a.playState !== 'running' || !(a.timeline instanceof DocumentTimeline) || !effect?.target) continue;
+    const { activeDuration, duration } = effect.getComputedTiming();
+    const total = Number(activeDuration), cycle = Number(duration);
+    if (total <= seconds * 1000) continue;
+    found.push(`${name(effect.target)} ${total === Infinity ? `em loop infinito, ciclo de ${(cycle / 1000).toFixed(1)} s` : `por ${(total / 1000).toFixed(0)} s`}`);
+    if (total === Infinity) a.pause();
+  }
+  for (const v of document.querySelectorAll('video')) if (!v.paused && !v.controls && (v.loop || v.duration > seconds)) found.push(`${name(v)} tocando sozinho`);
+  return found;
+}, LOOP_SECONDS);
+
+export const pauseControl = (page: Page) => page.evaluate(() => {
+  const e = [...document.querySelectorAll('button,[role=button],[role=switch],input[type=checkbox]')].find((b) =>
+    /paus|parar|stop|(desativar|desligar|reduzir) (as )?(anima|movimento)/i.test(`${b.getAttribute('aria-label') ?? ''} ${b.textContent} ${(b as HTMLInputElement).labels?.[0]?.textContent ?? ''}`));
+  return e ? (e.getAttribute('aria-label') || e.textContent || 'controle').trim().slice(0, 40) : null;
+});
 
 // Espera a tela parar, para rolagem suavizada não deixar medidas velhas. Desiste em ~1,5 s se houver movimento contínuo.
 async function settle(page: Page) {
@@ -133,15 +163,15 @@ export async function textContrast(page: Page, selectors: string[]): Promise<Fin
 
 type Stop = { y: number; label: string };
 
-// Topo, início de cada seção e, nas cenas presas, início, meio e fim da trava.
-const settledStops = (page: Page) => page.evaluate(() => {
+// Topo, início de cada seção e, nas cenas presas, as paradas de SCENE_STOPS.
+const settledStops = (page: Page) => page.evaluate((parts) => {
   const top = (e: Element) => e.getBoundingClientRect().top + scrollY;
   const max = document.documentElement.scrollHeight - innerHeight;
   const scenes: Stop[] = [];
   const add = (start: number, end: number) => {
     if (end - start < innerHeight * 0.3) return;
-    const n = scenes.length / 3 + 1;
-    for (const [part, at] of [['inicio', 0.01], ['meio', 0.5], ['fim', 0.99]] as const) scenes.push({ y: start + (end - start) * at, label: `cena-${n}-${part}` });
+    const n = scenes.length / parts.length + 1;
+    for (const [part, at] of parts) scenes.push({ y: start + (end - start) * at, label: `cena-${n}-${part}` });
   };
   for (const e of document.querySelectorAll<HTMLElement>('body *')) {
     const c = getComputedStyle(e);
@@ -157,9 +187,9 @@ const settledStops = (page: Page) => page.evaluate(() => {
     if (!out.some((o) => Math.abs(o.y - y) < 8)) out.push({ y, label: s.label });
   }
   return out.slice(0, 40);
-});
+}, SCENE_STOPS);
 
-const hiddenArt = (page: Page) => page.evaluate(() => {
+const inspect = (page: Page, scene: boolean) => page.evaluate(({ scene, faded }) => {
   type R = { l: number; t: number; r: number; b: number };
   const cut = (a: R, b: R): R => ({ l: Math.max(a.l, b.l), t: Math.max(a.t, b.t), r: Math.min(a.r, b.r), b: Math.min(a.b, b.b) });
   const area = (a: R) => Math.max(0, a.r - a.l) * Math.max(0, a.b - a.t);
@@ -177,13 +207,14 @@ const hiddenArt = (page: Page) => page.evaluate(() => {
     return out;
   };
   const screen: R = { l: 0, t: 0, r: innerWidth, b: innerHeight };
-  const info = new Map<Element, { shown: boolean; pin: Element | null; clip: R }>();
-  const look = (e: Element): { shown: boolean; pin: Element | null; clip: R } => {
+  type Look = { shown: boolean; pin: Element | null; clip: R; opacity: number };
+  const info = new Map<Element, Look>();
+  const look = (e: Element): Look => {
     const known = info.get(e);
     if (known) return known;
-    const c = getComputedStyle(e), up = e.parentElement ? look(e.parentElement) : { shown: true, pin: null, clip: screen };
+    const c = getComputedStyle(e), up = e.parentElement ? look(e.parentElement) : { shown: true, pin: null, clip: screen, opacity: 1 };
     const pinned = /fixed|sticky/.test(c.position) || e.parentElement?.classList.contains('pin-spacer');
-    const own = { shown: up.shown && c.visibility !== 'hidden' && +c.opacity > 0.1, pin: pinned ? e : up.pin,
+    const own = { shown: up.shown && c.visibility !== 'hidden' && +c.opacity > 0.1, pin: pinned ? e : up.pin, opacity: up.opacity * +c.opacity,
       clip: e.parentElement && c.overflow !== 'visible' && e !== document.body && e !== document.documentElement ? cut(up.clip, rect(e)) : up.clip };
     info.set(e, own);
     return own;
@@ -206,22 +237,76 @@ const hiddenArt = (page: Page) => page.evaluate(() => {
       found.set(name, Math.max(found.get(name) ?? 0, share));
     }
   }
-  return [...found].map(([name, share]) => `${name} cobre ${Math.round(share * 100)}% de um desenho`);
-});
+  const texts = new Set<string>();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  if (scene) for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const e = n.parentElement!;
+    if (!n.textContent!.trim() || e.closest('script,style,noscript')) continue;
+    const { shown, pin, clip, opacity } = look(e);
+    // Só texto de dentro da cena; a cópia de 1 px para leitor de tela não é texto cortado.
+    if (!shown || !pin || rect(pin).b - rect(pin).t < innerHeight * 0.5 || (getComputedStyle(e).overflow !== 'visible' && e.offsetWidth <= 2)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    let all = 0, seen = 0;
+    for (const q of range.getClientRects()) { const b = { l: q.left, t: q.top, r: q.right, b: q.bottom }; all += area(b); seen += area(cut(b, clip)); }
+    const name = `"${n.textContent!.trim().slice(0, 28)}"`;
+    if (all && seen / all > 0.02 && seen / all < 0.98) texts.add(`${name} cortado (${Math.round(seen / all * 100)}% visível)`);
+    else if (all && seen && opacity < faded) texts.add(`${name} apagado (opacidade ${opacity.toFixed(1)})`);
+  }
+  return { covered: [...found].map(([name, share]) => `${name} cobre ${Math.round(share * 100)}% de um desenho`), texts: [...texts] };
+}, { scene, faded: FADED });
 
-// Para a página em cada ponto assentado. Guarda imagem das cenas presas e de todo ponto suspeito.
-export async function hiddenDrawings(page: Page, outDir: string, where: string): Promise<{ findings: Finding[]; scenes: string[] }> {
-  const findings = new Map<string, string>(), scenes: string[] = [];
+// Junta capturas em folhas de até ~1450 px de largura, montadas num <canvas> do próprio navegador.
+async function contactSheets(page: Page, shots: { label: string; png: Buffer }[], outDir: string, where: string): Promise<string[]> {
+  const [width, height] = where.split('x').map(Number);
+  const cols = width < 600 ? 4 : width < 1000 ? 3 : 2, tile = Math.min(width, Math.floor(1440 / cols)), perSheet = cols * (width < 1000 ? 2 : 4);
+  const maker = await page.context().newPage(), files: string[] = [];
+  for (let i = 0; i < shots.length; i += perSheet) {
+    const url = await maker.evaluate(async ({ items, cols, tile, high }) => {
+      const gap = 8, bar = 24, rows = Math.ceil(items.length / cols), used = Math.min(cols, items.length);
+      const canvas = Object.assign(document.createElement('canvas'), { width: used * (tile + gap) + gap, height: rows * (high + bar + gap) + gap });
+      const c = canvas.getContext('2d')!;
+      c.fillStyle = '#777'; c.fillRect(0, 0, canvas.width, canvas.height);
+      c.font = '16px sans-serif'; c.imageSmoothingQuality = 'high';
+      for (const [k, item] of items.entries()) {
+        const image = new Image();
+        image.src = `data:image/png;base64,${item.png}`;
+        await image.decode();
+        const x = gap + (k % cols) * (tile + gap), y = gap + Math.floor(k / cols) * (high + bar + gap);
+        c.fillStyle = '#fff'; c.fillText(item.label, x + 2, y + 17);
+        c.drawImage(image, x, y + bar, tile, high);
+      }
+      return canvas.toDataURL('image/png');
+    }, { items: shots.slice(i, i + perSheet).map((s) => ({ label: s.label, png: s.png.toString('base64') })), cols, tile, high: Math.round(tile * height / width) });
+    const file = `${where}-folha-${i / perSheet + 1}.png`;
+    writeFileSync(join(outDir, file), Buffer.from(url.split(',')[1], 'base64'));
+    files.push(file);
+  }
+  await maker.close();
+  return files;
+}
+
+export type Tour = { covered: Finding[]; texts: Finding[]; scenes: string[]; loops: string[]; sheets: string[] };
+
+// Para a página em cada ponto assentado. Guarda imagem das cenas presas e de todo ponto suspeito, e uma folha com todas as paradas.
+export async function tour(page: Page, outDir: string, where: string): Promise<Tour> {
+  const covered = new Map<string, string>(), texts = new Map<string, string>(), scenes: string[] = [], loops = new Set<string>();
+  const shots: { label: string; png: Buffer }[] = [];
   for (const stop of await settledStops(page)) {
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), stop.y);
+    await page.waitForTimeout(100); // dá tempo de um loop acionado pela rolagem começar
+    for (const l of await quietLoops(page)) loops.add(l);
     await settle(page);
-    const hits = await hiddenArt(page);
-    const scene = stop.label.startsWith('cena');
-    if (!hits.length && !scene) continue;
+    const scene = stop.label.startsWith('cena'), found = await inspect(page, scene);
+    const png = await page.screenshot({ scale: 'css' });
+    shots.push({ label: stop.label, png });
+    if (!found.covered.length && !found.texts.length && !scene) continue;
     const file = `${where}-${stop.label}.png`;
-    await page.screenshot({ path: join(outDir, file), scale: 'css' });
+    writeFileSync(join(outDir, file), png);
     if (scene) scenes.push(file);
-    for (const h of hits) if (!findings.has(h)) findings.set(h, file);
+    for (const h of found.covered) if (!covered.has(h)) covered.set(h, file);
+    for (const h of found.texts) if (!texts.has(h)) texts.set(h, file);
   }
-  return { findings: [...findings].map(([h, file]) => ({ level: 'revisar', detail: `${h} (${file})` })), scenes };
+  const review = (m: Map<string, string>): Finding[] => [...m].map(([h, file]) => ({ level: 'revisar', detail: `${h} (${file})` }));
+  return { covered: review(covered), texts: review(texts), scenes, loops: [...loops], sheets: await contactSheets(page, shots, outDir, where) };
 }

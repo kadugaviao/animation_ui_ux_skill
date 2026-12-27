@@ -7,7 +7,7 @@ import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { AxeBuilder } from '@axe-core/playwright';
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
-import { hiddenDrawings, textContrast } from './visual-checks.ts';
+import { LOOP_SECONDS, pauseControl, quietLoops, textContrast, tour } from './visual-checks.ts';
 
 // Espelha references/qa-accessibility.md §1; o teste falha se os dois divergirem.
 export const VIEWPORTS = [[360, 800], [768, 1024], [1280, 720], [1920, 1080]] as const;
@@ -18,6 +18,7 @@ export const LIMITS = {
   dpr: { limit: 1.5, ceiling: 2 },
 };
 export const THROTTLE = { downloadKbps: 1600, uploadKbps: 750, latencyMs: 150, cpu: 4, runs: 3 };
+export const SLOW_SECONDS = 60; // acima disso só avisa
 export const DEFAULT_OUT = '.tmp/web-design-studio/audit';
 export type Metric = keyof typeof LIMITS;
 export type Status = 'passou' | 'falhou' | 'exige justificativa' | 'revisar' | 'info' | 'N/A';
@@ -269,7 +270,7 @@ export async function audit(url: string, outDir: string, justified: readonly str
       await p.context.close();
     }
 
-    add('Peso de JS', '1280x720', 'info', `${(jsWeight.reduce((n, b) => n + b, 0) / 1024).toFixed(0)} KB gzip em ${jsWeight.length} arquivo(s), sem contar script embutido no HTML`);
+    add('Peso de JS', '1280x720', 'info', `${(jsWeight.reduce((n, b) => n + b, 0) / 1024).toFixed(0)} KiB gzip em ${jsWeight.length} arquivo(s), sem contar script embutido no HTML`);
 
     if (fast) add('Celular com rede e CPU limitadas', '360x800', 'N/A', 'pulado por --fast');
     else {
@@ -297,11 +298,19 @@ export async function audit(url: string, outDir: string, justified: readonly str
       const where = `${width}x${height}`;
       const { context, page } = await open(browser, url, { viewport: { width, height }, hasTouch: width === 360 });
       await walk(page, height);
-      const { findings, scenes } = await hiddenDrawings(page, outDir, where);
-      add('Desenho escondido', where, findings.length ? 'revisar' : 'passou', list(findings.map((f) => f.detail)));
-      if (scenes.length) add('Cena presa', where, 'revisar', `confira início, meio e fim: ${scenes.join(', ')}`);
+      const seen = await tour(page, outDir, where);
+      add('Folha de capturas', where, 'info', seen.sheets.join(', '));
+      add('Desenho escondido', where, seen.covered.length ? 'revisar' : 'passou', list(seen.covered.map((f) => f.detail)));
+      if (seen.scenes.length) {
+        add('Cena presa', where, 'revisar', `confira as paradas na folha; em tamanho real: ${seen.scenes[0]} a ${seen.scenes.at(-1)}`);
+        add('Texto na cena presa', where, seen.texts.length ? 'revisar' : 'passou', list(seen.texts.map((f) => f.detail)));
+      }
+      const control = seen.loops.length ? await pauseControl(page) : null;
+      add('Movimento automático', where, seen.loops.length && !control ? 'revisar' : 'passou',
+        !seen.loops.length ? '' : control ? `há controle "${control}"; confira que ele para tudo: ${list(seen.loops)}` : `mais de ${LOOP_SECONDS} s sem controle de pausa: ${list(seen.loops)}`);
 
       await scrollTo(page, 0);
+      await quietLoops(page);
       const axe = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
       const bad = axe.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')));
       const unsure = axe.incomplete.flatMap((v) => v.nodes.map((n) => n.target.join(' ')));
@@ -376,11 +385,12 @@ async function main() {
   });
   const justified = values.justified.split(',').filter(Boolean);
   if (positionals.length !== 1 || !/^https?:\/\//.test(positionals[0]) || justified.some((j) => !(j in LIMITS))) throw new Error(usage);
-  const began = Date.now();
+  const began = Date.now(), seconds = () => Math.round((Date.now() - began) / 1000);
   const results = await audit(positionals[0], values.out, justified, { figma1440: values['figma-1440'], fast: values.fast });
   for (const r of results) console.log(`${r.status.toUpperCase().padEnd(20)} ${r.check} [${r.where}] ${r.detail}`);
   const n = results.filter(blocks).length;
-  console.log(`\n${n ? `${n} item(ns) bloqueiam a entrega` : 'Nada bloqueia a entrega'}; ${results.filter((r) => r.status === 'revisar').length} para revisar. Evidências em ${values.out}/ (${Math.round((Date.now() - began) / 1000)} s)`);
+  console.log(`\n${n ? `${n} item(ns) bloqueiam a entrega` : 'Nada bloqueia a entrega'}; ${results.filter((r) => r.status === 'revisar').length} para revisar. Evidências em ${values.out}/ (${seconds()} s)`);
+  if (seconds() > SLOW_SECONDS) console.warn(`Aviso: a auditoria passou de ${SLOW_SECONDS} s. O resultado vale; use --fast durante o ajuste.`);
   // 1 = dentro de um repositório e não ignorado; 0 = ignorado; 128 = fora de repositório.
   if (spawnSync('git', ['check-ignore', '-q', 'report.json'], { cwd: values.out }).status === 1) {
     console.warn(`Aviso: ${values.out}/ não está no .gitignore deste repositório. Nada foi alterado; inclua a pasta ou não a commite.`);

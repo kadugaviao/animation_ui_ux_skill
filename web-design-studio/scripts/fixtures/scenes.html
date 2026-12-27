@@ -13,13 +13,20 @@ a:focus-visible{outline:3px solid #0a5c36}
 .track{height:300vh;min-height:0;padding:0}.stage{position:sticky;top:0;height:100vh;overflow:hidden}
 .stage h2{position:absolute;left:32px;top:300px;margin:0;width:260px}
 .stage svg{position:absolute;left:40px;top:300px;width:120px;height:40px;transform:translateY(calc((1 - var(--p,0))*-260px))}
+/* 4. Só em 25% da cena o texto sai pela borda; só em 75% ele apaga. */
+.cut{position:absolute;left:32px;top:80px;margin:0}.fade{position:absolute;left:32px;top:140px;margin:0}
+/* 5. Movimento automático longo sem pausa: um infinito e um finito de ciclo curto, 2 s x 40. */
+.spin,.long{width:16px;height:16px;background:#0a5c36}.spin{animation:go 2s linear infinite}.long{animation:go 2s linear 40}
+@keyframes go{to{transform:translateX(40px)}}
 </style></head><body>
 <section><h1>Topo</h1><svg class="art" viewBox="0 0 80 60" aria-hidden="true"><path fill="#333" d="M0 0H80V60H0Z"/></svg><a class="cta" href="#x">Botão que esconde</a></section>
 <section class="dark"><svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#26352c" d="M0 0H400V300H0Z"/></svg><p>Texto escuro sobre desenho escuro</p></section>
-<section class="track"><div class="stage"><h2>Texto da cena</h2><svg viewBox="0 0 120 40" aria-hidden="true"><path fill="#9c6" d="M0 0H120V40H0Z"/></svg></div></section>
-<section><h2>Fim</h2></section>
+<section class="track"><div class="stage"><h2>Texto da cena</h2><p class="cut">Legenda que sai da tela</p><p class="fade">Legenda que apaga</p><svg viewBox="0 0 120 40" aria-hidden="true"><path fill="#9c6" d="M0 0H120V40H0Z"/></svg></div></section>
+<section><h2>Fim</h2><div class="spin"></div><div class="long"></div></section>
 <script>
 const track=document.querySelector('.track')
-const move=()=>{const r=track.getBoundingClientRect();track.style.setProperty('--p',Math.min(1,Math.max(0,-r.top/(r.height-innerHeight))))}
+const move=()=>{const r=track.getBoundingClientRect();const p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));track.style.setProperty('--p',p)
+  document.querySelector('.cut').style.transform=Math.abs(p-.25)<.1?'translateX(-90px)':''
+  document.querySelector('.fade').style.opacity=Math.abs(p-.75)<.1?.3:1}
 addEventListener('scroll',move);move()
 </script></body></html>

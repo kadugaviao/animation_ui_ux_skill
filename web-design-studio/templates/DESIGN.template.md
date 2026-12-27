@@ -18,13 +18,7 @@ Status: rascunho | congelado em [data]. Depois de congelado, só muda com aprova
 |---|---|---|---|
 
 ## Tipografia (até 2 famílias)
-Três direções comparadas; pule se a fonte já estiver definida pela marca ou pelo usuário.
-
-| Direção | Construção, contraste, época ou tom | Fato do briefing que sustenta | Vence ou perde, e por quê |
-|---|---|---|---|
-| 1 (óbvia do nicho) | | | |
-| 2 | | | |
-| 3 | | | |
+- Fato do briefing que sustenta a escolha:
 
 | Papel | Família e licença | Tamanhos | Pesos |
 |---|---|---|---|
@@ -36,20 +30,18 @@ Três direções comparadas; pule se a fonte já estiver definida pela marca ou 
 - Grid e larguras:
 
 ## Ritmo das seções
-| Seção | Objetivo | Largura | Alinhamento | Fundo |
-|---|---|---|---|---|
+| Seção | Informação nova que traz | Largura, alinhamento e fundo |
+|---|---|---|
 
 ## Movimento
-- Curva assinatura:
-- Três durações:
-- Padrão de entrada:
+- Curva assinatura e durações:
 
-| Elemento | Motor (degrau da árvore) | Gatilho | Duração | Versão reduzida |
+| Elemento | Papel | Gatilho | Tecnologia e duração | Versão reduzida |
 |---|---|---|---|---|
 
 Efeitos com biblioteca JS (apagar se não houver):
 
-| Efeito | Biblioteca e KB gzip | O que o CSS não faz neste efeito |
+| Efeito | Biblioteca e KiB gzip | O que o CSS não faz neste efeito |
 |---|---|---|
 
 ## 3D (apagar se não houver)

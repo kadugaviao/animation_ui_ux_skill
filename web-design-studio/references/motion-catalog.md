@@ -1,63 +1,95 @@
 # Catálogo de movimento
 
-Carregar na etapa 2. A escolha do motor segue a árvore do `SKILL.md`; este arquivo traz os números e as receitas.
+Carregar na etapa 2. Decida nesta ordem: **papel → gatilho → tecnologia**. Uma página com poucos efeitos bem colocados vence uma em que tudo se mexe.
 
-## 1. Três camadas
+## 1. Papel
 
-Toda animação relevante combina:
-- **Primária:** o elemento em que o usuário está focado.
-- **Secundária:** apoio, como sombra que comprime no clique, ícone que desloca 2 px, conteúdo que surge 100 ms depois do contêiner.
-- **Ambiente:** movimento contínuo sutil, ou contramovimento a 20–30% da velocidade, ao fundo. Em `<canvas>`, só dentro das condições de `references/web-3d-pipeline.md` §5.
+| Papel | Responde a | Exemplo |
+|---|---|---|
+| Feedback | "Funcionou?" | Botão pressionado, campo validado, texto copiado |
+| Mudança de estado | "O que mudou?" | Abrir modal, filtrar lista, expandir item |
+| Orientação | "De onde veio, para onde foi?" | Miniatura que vira página, menu que nasce do botão |
+| Espera | "Está carregando?" | Skeleton ou progresso, só em espera real |
+| Ambiente | Dá vida ao lugar | Personagem que reage, fundo sutil |
 
-## 2. Curvas e durações
+Sem papel, o efeito sai. Quanto mais vezes a pessoa repete a ação, menor a animação; em ação repetida dezenas de vezes por dia, nenhuma.
 
-| Caso | Regra |
+## 2. Gatilho, em ordem de preferência
+
+| Família | Usos | Cuidado |
+|---|---|---|
+| 1. Controle (clique, toque, foco) | Alternância, validação, envio, cópia | Responde na hora; não atrasa a ação |
+| 2. Estado e layout | `<dialog>`, `[popover]`, acordeão, abas, filtro, reordenação | O foco do teclado acompanha a mudança |
+| 3. Hover e ponteiro | Realce, prévia, inclinação leve | Dentro de `@media (hover: hover)`, espelhado em `:focus-visible` ou `:focus-within`; nunca é o único caminho para uma informação |
+| 4. Carregamento | Entrada curta do topo, traço de SVG | O conteúdo já está visível se a animação falhar |
+| 5. Navegação | Troca de rota ou de página | Continuidade do elemento em comum |
+| 6. Ambiente | Mascote, vídeo ou fonte variável sutis | Pausável; um por tela |
+| 7. Scroll | Revelação discreta, progresso | Último recurso; veja a seção 3 |
+
+`(hover: hover)` testa a entrada principal do aparelho; `any-hover` vale até com um mouse secundário e pode trazer o toque duplo de volta ao celular.
+
+## 3. Scroll
+
+**Disparado** (entrar na tela inicia, o tempo conduz): toca uma vez, termina sozinho e serve a conteúdo secundário. Texto principal não espera por ele.
+
+**Preso** (o progresso segue a rolagem, com ou sem cena fixada): exceção.
+- **O usuário não pediu scroll:** no máximo uma cena, e só se o progresso espacial explicar o conceito.
+- **O usuário pediu scroll:** cumpra, escolhendo o disparado quando ele bastar.
+- **Sempre:** a cena abre com um desenho já reconhecível; em qualquer parada o texto está inteiro e legível; a direção e a velocidade da rolagem não mudam; o conteúdo existe também fora da cena; no celular a cena é curta ou vira conteúdo estático.
+
+## 4. Tempo e curva
+
+| Caso | Duração |
 |---|---|
-| Entrada | Desacelera (ease-out); 30–50% mais longa que a saída |
-| Saída | Acelera (ease-in) |
-| Microinteração | 150–300 ms |
-| Botão tátil | Cerca de 150 ms de pressão + 200 ms de assentamento |
-| Sucesso ou erro | 300–400 ms; erro sem overshoot em interfaces Operate |
-| Consistência | Curva assinatura em 80% das interações |
+| Resposta imediata (toque, alternância) | ~100 ms |
+| Maioria das interações | 100–300 ms |
+| Mudança grande, modal, painel | 200–400 ms, até 500 ms |
 
-**Proibido:** `linear` em deslocamento espacial, exceto quando o scroll conduz o progresso da animação (aí a mão do usuário já dá o ritmo, e outra curva descola o movimento do gesto); mudar só `opacity` em mudança de estado relevante; crescer a partir de escala zero (deslize da margem ou parta de escala próxima); deslocar mais de um terço da tela sem keyframe intermediário.
+- Saída um pouco mais curta que a entrada. Acima de 500 ms costuma parecer lento.
+- `ease-out` ou `cubic-bezier` próprio para entrar e sair; evite `ease-in` na interface.
+- `linear` só em progresso contínuo, como barra ou animação conduzida pelo scroll.
+- Menu e popover partem de `scale(0.9)` ou mais, nunca de zero, com `transform-origin` no gatilho.
+- Dicas em sequência: atraso só na primeira; as seguintes abrem na hora.
+- Anime `transform` e `opacity`. Erro não quica.
 
-## 3. Motores
+## 5. Limites de segurança
 
-| Motor | Licença | Peso | Melhor uso | Cuidado |
-|---|---|---|---|---|
-| CSS Scroll-Driven / View Transitions | W3C | 0 KB JS | Progresso, revelação, transição simples | Scroll-driven: 89,12–90,07% (Chrome/Edge 115+, Safari 26.0+, Firefox 159+). MPA limitada no Firefox |
-| Motion (ex-Framer Motion) | MIT | ~3,1–4,6 KB com `LazyMotion`, até ~50 KB | Layout, `AnimatePresence`, molas em React | `LazyMotion` + `m` |
-| GSAP + plugins | Grátis, proprietária (Webflow) | ~23 KB; ~33 KB+ com ScrollTrigger | Pinning, scrubbing, SplitText, Morph/Draw de SVG | `useGSAP()` + `contextSafe()` em React; veda editor visual concorrente da Webflow |
-| dotLottie (`.lottie`) | Formato aberto | ~130–150 KB + ativo | Ilustração pronta do After Effects | Carrega 2–3x mais rápido que o JSON clássico |
-| Rive (`.riv`) | Runtimes abertos | ~80–100 KB + ativo | Máquina de estados, data binding, personagens | Poucas instâncias por página, por CPU |
+- **Mais de 5 s:** movimento automático com duração total (duração × iterações) acima disso, ao lado de outro conteúdo, precisa de controle visível para pausar, parar ou ocultar (WCAG 2.2.2, nível A). Vale também para o que começa ao entrar na tela. Conteúdo que se atualiza sozinho precisa do controle mesmo abaixo de 5 s.
+- **Piscadas:** no máximo 3 por segundo.
+- **`prefers-reduced-motion: reduce`:** conteúdo completo e parado. No CSS, media query; em Lottie, Rive e WebGL, quadro estático.
 
-**GSAP:** desde 30/04/2025, após a aquisição pela Webflow, os antigos plugins pagos são gratuitos: ScrollTrigger, ScrollSmoother, MorphSVG, DrawSVG, Flip, MotionPathPlugin, Observer, ScrambleText e o novo SplitText acessível.
+## 6. Técnica sem biblioteca
 
-**CSS primeiro, efeito por efeito:** scroll-driven cobre cerca de 70–80% das animações simples sem JavaScript. Uma biblioteca já presente na página não autoriza usá-la nos efeitos que o CSS resolve. Para cada efeito que use biblioteca JS, o `DESIGN.md` diz o que o CSS não consegue fazer **naquele efeito**; "a página já usa GSAP" não é justificativa.
+| Recurso | Serve para | Suporte (dez. 2026) |
+|---|---|---|
+| `@starting-style` | Entrada de quem sai de `display: none` | Baseline 2024 |
+| `transition-behavior: allow-discrete` | Saída antes de `display: none` | Limitado; sem ele, fecha direto |
+| `@view-transition` (entre páginas) | Navegação MPA de mesma origem | Baseline desde dez. 2026 |
+| `view-transition-class` | Uma regra para uma grade inteira | Baseline 2025 |
+| `linear()` | Mola e quique com duração fixa | Amplo |
+| `::details-content` | Animar `<details>` nativo | Baseline 2025 |
+| `interpolate-size: allow-keywords` | Altura até `auto` | Limitado; sem ele, abre direto |
+| `animation-timeline` | Scroll disparado ou preso | Baseline desde out. 2026 |
+| Web Animations API | Pausar, inverter, encadear | Amplo |
 
-## 4. Lenis e o loop único
+Baseline recente ainda deixa navegador antigo de fora: o efeito é melhoria, nunca requisito.
 
-Use Lenis só se o projeto pedir scroll suave. Versão ≥ 1.3.26. Um motor conduz o loop:
+```css
+/* Popover: entra, sai e nasce do gatilho */
+[popover] { opacity: 0; scale: .95; transform-origin: top left;
+  transition: opacity .18s ease-out, scale .18s ease-out, display .18s allow-discrete, overlay .18s allow-discrete; }
+[popover]:popover-open { opacity: 1; scale: 1; transition-duration: .24s; }
+@starting-style { [popover]:popover-open { opacity: 0; scale: .95; } }
 
-- **Com GSAP:** `lenis.on('scroll', ScrollTrigger.update)`, Lenis avançado pelo `gsap.ticker` e `gsap.ticker.lagSmoothing(0)`.
-- **Com Motion:** `frame.setup` da Motion chama `lenis.raf()`, com `autoRaf: false`.
+/* Troca de página */
+@view-transition { navigation: auto; }
 
-Nunca crie um `requestAnimationFrame` próprio para o Lenis nesses casos. Confirme a assinatura na documentação atual e registre a ligação escolhida no contrato técnico do `HANDOFF.md`.
+@media (prefers-reduced-motion: reduce) {
+  [popover] { transition: none; }
+  @view-transition { navigation: none; }
+}
+```
 
-## 5. Movimento reduzido e toque
+Precisa de mais do que isto? Leia `references/motion-libraries.md` antes de instalar algo.
 
-| Motor | `prefers-reduced-motion` |
-|---|---|
-| CSS | Media query que remove ou encurta a animação |
-| GSAP | `gsap.matchMedia()` |
-| Lottie e Rive | Quadro estático |
-| WebGL | Imagem estática |
-
-Todo efeito de hover precisa de equivalente no toque e de estado `:focus` visível.
-
-## 6. Replicar movimento de uma referência
-
-Com navegador headless disponível, a skill Reanimate (`https://github.com/NiazMorshed2007/reanimate`) grava a animação (CSS, WAAPI e, com `--gl`, WebGL/WebGPU/Canvas), gera especificação por frame e compara o resultado em 2 a 5 rondas. Ela é documentada para Claude Code; em outro agente, ou sem ela, registre à mão gatilho, propriedades, duração, curva e atraso a partir de uma gravação de tela.
-
-Adapte ao `DESIGN.md`: reproduza o princípio do movimento, não a identidade do site.
+*Suporte conferido na MDN em dezembro de 2026, exceto o da Web Animations API. Percentuais, versões e termos mudam: confira a documentação oficial antes de tratar como regra fixa.*

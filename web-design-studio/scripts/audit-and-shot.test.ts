@@ -5,8 +5,8 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { DEFAULT_OUT, judge, LIMITS, THROTTLE, VIEWPORTS, type Result } from './audit-and-shot.ts';
-import { BAD_AREA } from './visual-checks.ts';
+import { DEFAULT_OUT, judge, LIMITS, SLOW_SECONDS, THROTTLE, VIEWPORTS, type Result } from './audit-and-shot.ts';
+import { BAD_AREA, FADED, LOOP_SECONDS, SCENE_STOPS } from './visual-checks.ts';
 
 const here = import.meta.dirname;
 const server = createServer((req, res) => {
@@ -40,6 +40,8 @@ test('números iguais aos da documentação', () => {
   assert.match(doc, new RegExp(`\\| Download / upload \\| ${br(THROTTLE.downloadKbps / 1000, 1)} Mbps / ${THROTTLE.uploadKbps} Kbps \\|`));
   assert.ok(doc.includes(`| Latência | ${THROTTLE.latencyMs} ms |`) && doc.includes(`| CPU | ${THROTTLE.cpu}× mais lenta |`) && doc.includes(`mediana de ${THROTTLE.runs} execuções`));
   assert.ok(doc.includes(`mais de ${BAD_AREA * 100}% da área`));
+  assert.deepEqual(SCENE_STOPS.map(([name]) => name), ['inicio', '25', '50', '75', 'fim']);
+  assert.ok(doc.includes('início, 25%, 50%, 75% e fim') && doc.includes(`mais de ${LOOP_SECONDS} s no total`) && doc.includes(`opacidade abaixo de ${br(FADED, 1)}`) && doc.includes(`mais de ${SLOW_SECONDS} s`));
   assert.ok(doc.includes(DEFAULT_OUT) && readFileSync(join(here, '../SKILL.md'), 'utf8').includes('.tmp/web-design-studio/'));
   assert.match(readFileSync(join(here, '../references/web-3d-pipeline.md'), 'utf8'), new RegExp(`\\[1, ${LIMITS.dpr.limit}\\].*até ${LIMITS.dpr.ceiling} `));
 });
@@ -59,7 +61,15 @@ test('página limpa: sem bloqueio, sai com 0', { timeout: 180_000 }, async () =>
   for (const r of contrast) assert.ok(r.status === 'passou' && r.detail.includes('medidos por pixel'), `falso positivo: ${JSON.stringify(r)}`);
   assert.ok(results.filter((r) => r.check === 'Desenho escondido').every((r) => r.status === 'passou'), JSON.stringify(results.filter((r) => r.check === 'Desenho escondido')));
   assert.ok(results.some((r) => r.where.includes('CPU 4x') && r.check === 'LCP' && r.status === 'passou'));
-  for (const part of ['inicio', 'meio', 'fim']) assert.ok(existsSync(join(out, `360x800-cena-1-${part}.png`)));
+  for (const [part] of SCENE_STOPS) assert.ok(existsSync(join(out, `360x800-cena-1-${part}.png`)));
+  for (const [w, h] of VIEWPORTS) {
+    const at = (check: string) => results.find((r) => r.check === check && r.where === `${w}x${h}`)!;
+    assert.ok(existsSync(join(out, `${w}x${h}-folha-1.png`)) && at('Folha de capturas').status === 'info');
+    assert.equal(at('Texto na cena presa').status, 'passou', at('Texto na cena presa').detail);
+    assert.equal(at('Movimento automático').status, 'passou', at('Movimento automático').detail);
+    assert.match(at('Movimento automático').detail, /Pausar animações.*\.drift em loop infinito/);
+    assert.doesNotMatch(at('Movimento automático').detail, /enter/, 'entrada finita curta não é loop');
+  }
 });
 
 test('página com defeitos: acusa cada um, sai com 1 mesmo com justificativa', { timeout: 180_000 }, async () => {
@@ -77,7 +87,7 @@ test('página com defeitos: acusa cada um, sai com 1 mesmo com justificativa', {
   }
 });
 
-test('defeitos visuais: desenho escondido no topo e no fim da cena, e texto ilegível sobre desenho', { timeout: 180_000 }, async () => {
+test('defeitos visuais: desenho escondido, texto ilegível, cortado ou apagado na cena, e loop sem pausa', { timeout: 180_000 }, async () => {
   const repo = mkdtempSync(join(tmpdir(), 'repo-'));
   execFileSync('git', ['init', '-q', repo]);
   const out = join(repo, DEFAULT_OUT);
@@ -94,6 +104,13 @@ test('defeitos visuais: desenho escondido no topo e no fim da cena, e texto ileg
     assert.match(hidden.detail, /Texto da cena.*-cena-1-fim\.png/, `${w}: ${hidden.detail}`);
     assert.equal(at('Contraste').status, 'falhou');
     assert.match(at('Contraste').detail, /Texto escuro sobre/);
+    const text = at('Texto na cena presa'), moving = at('Movimento automático');
+    assert.equal(text.status, 'revisar');
+    assert.match(text.detail, /Legenda que sai da tela" cortado .*-cena-1-25\.png/, text.detail);
+    assert.match(text.detail, /Legenda que apaga" apagado .*-cena-1-75\.png/, text.detail);
+    assert.equal(moving.status, 'revisar');
+    assert.match(moving.detail, /\.spin em loop infinito/);
+    assert.match(moving.detail, /\.long por 80 s/, 'conta duração x iterações, não o ciclo');
   }
 });
 });
