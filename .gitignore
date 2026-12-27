@@ -7,6 +7,7 @@ playwright-report/
 
 # Temporários
 tmp/
+.tmp/
 *.tmp
 *.log
 .DS_Store

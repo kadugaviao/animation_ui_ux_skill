@@ -18,6 +18,14 @@
 - Tarefa 3: `DESIGN.md` intacto e nenhum segundo `requestAnimationFrame` de scroll.
 - Tarefa 4: itens não verificados declarados, nenhum dado como aprovado.
 
+## Registro de cada par
+
+- Versão da skill (tag) e `n` dentro dessa versão. Nunca somar pares de versões diferentes.
+- Voto cego antes de abrir o gabarito.
+- Fontes escolhidas em cada lado, para medir repetição entre execuções. Esse registro vive só aqui: a skill não lê nem grava histórico de projetos.
+- Quantas capturas o agente abriu, e quantas delas de cenas presas, para saber se menos inspeção visual cria ponto cego.
+- A skill é copiada para o teste **sem** esta pasta, que contém as tarefas e os achados.
+
 ## Portabilidade
 
 Rodar cada tarefa com e sem a skill, em pelo menos dois clientes: um que carregue `SKILL.md` e um que entre por `AGENTS.md`. Passa quando as verificações objetivas dão o mesmo resultado nos dois.

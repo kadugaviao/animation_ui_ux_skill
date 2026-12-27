@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { judge, LIMITS, VIEWPORTS, type Result } from './audit-and-shot.ts';
+import { DEFAULT_OUT, judge, LIMITS, THROTTLE, VIEWPORTS, type Result } from './audit-and-shot.ts';
+import { BAD_AREA } from './visual-checks.ts';
 
 const here = import.meta.dirname;
 const server = createServer((req, res) => {
-  const name = req.url === '/clean' ? 'clean' : req.url === '/broken' ? 'broken' : null;
+  const name = ['/clean', '/broken', '/scenes'].includes(req.url!) ? req.url!.slice(1) : null;
   res.writeHead(name ? 200 : 404, { 'content-type': 'text/html' });
   res.end(name ? readFileSync(join(here, 'fixtures', `${name}.html`)) : '');
 });
@@ -36,6 +37,10 @@ test('números iguais aos da documentação', () => {
   assert.match(doc, new RegExp(`\\| LCP \\| ≤ ${br(LIMITS.lcp.limit / 1000, 1)} s .*> ${br(LIMITS.lcp.ceiling / 1000, 1)} s`));
   assert.match(doc, new RegExp(`\\| CLS \\| ≤ ${br(LIMITS.cls.limit, 2)} .*> ${br(LIMITS.cls.ceiling, 2)} `));
   assert.ok(doc.includes(`TBT ≤ ${LIMITS.tbt.limit} ms`));
+  assert.match(doc, new RegExp(`\\| Download / upload \\| ${br(THROTTLE.downloadKbps / 1000, 1)} Mbps / ${THROTTLE.uploadKbps} Kbps \\|`));
+  assert.ok(doc.includes(`| Latência | ${THROTTLE.latencyMs} ms |`) && doc.includes(`| CPU | ${THROTTLE.cpu}× mais lenta |`) && doc.includes(`mediana de ${THROTTLE.runs} execuções`));
+  assert.ok(doc.includes(`mais de ${BAD_AREA * 100}% da área`));
+  assert.ok(doc.includes(DEFAULT_OUT) && readFileSync(join(here, '../SKILL.md'), 'utf8').includes('.tmp/web-design-studio/'));
   assert.match(readFileSync(join(here, '../references/web-3d-pipeline.md'), 'utf8'), new RegExp(`\\[1, ${LIMITS.dpr.limit}\\].*até ${LIMITS.dpr.ceiling} `));
 });
 
@@ -43,11 +48,18 @@ describe('auditoria no navegador', { concurrency: true }, () => {
 test('página limpa: sem bloqueio, sai com 0', { timeout: 180_000 }, async () => {
   const out = mkdtempSync(join(tmpdir(), 'audit-'));
   const { code, stderr } = await run(`${base}/clean`, '--out', out);
-  assert.equal(code, 0, stderr);
+  assert.equal(code, 0, stderr + (existsSync(join(out, 'report.json')) ? JSON.stringify(report(out).filter((r) => r.status === 'falhou')) : ''));
+  assert.doesNotMatch(stderr, /gitignore/, 'fora de repositório não avisa');
   const results = report(out);
   assert.deepEqual(results.filter((r) => r.status === 'falhou' || r.status === 'exige justificativa'), []);
   for (const [w, h] of VIEWPORTS) assert.ok(existsSync(join(out, `${w}x${h}.png`)));
   assert.ok(results.some((r) => r.check === 'Canvas contínuo' && r.detail.includes('pausa fora da viewport')));
+  const contrast = results.filter((r) => r.check === 'Contraste');
+  assert.equal(contrast.length, 4);
+  for (const r of contrast) assert.ok(r.status === 'passou' && r.detail.includes('medidos por pixel'), `falso positivo: ${JSON.stringify(r)}`);
+  assert.ok(results.filter((r) => r.check === 'Desenho escondido').every((r) => r.status === 'passou'), JSON.stringify(results.filter((r) => r.check === 'Desenho escondido')));
+  assert.ok(results.some((r) => r.where.includes('CPU 4x') && r.check === 'LCP' && r.status === 'passou'));
+  for (const part of ['inicio', 'meio', 'fim']) assert.ok(existsSync(join(out, `360x800-cena-1-${part}.png`)));
 });
 
 test('página com defeitos: acusa cada um, sai com 1 mesmo com justificativa', { timeout: 180_000 }, async () => {
@@ -62,6 +74,26 @@ test('página com defeitos: acusa cada um, sai com 1 mesmo com justificativa', {
     ['Console e rede', 'erro plantado'], ['Movimento reduzido'], ['CLS'], ['dpr do canvas'],
     ['Canvas contínuo', 'fora da viewport'], ['Canvas contínuo', 'aba oculta'], ['Sem WebGL']]) {
     assert.ok(flagged(check, detail), `não acusou: ${check} ${detail ?? ''}\n${JSON.stringify(results, null, 1)}`);
+  }
+});
+
+test('defeitos visuais: desenho escondido no topo e no fim da cena, e texto ilegível sobre desenho', { timeout: 180_000 }, async () => {
+  const repo = mkdtempSync(join(tmpdir(), 'repo-'));
+  execFileSync('git', ['init', '-q', repo]);
+  const out = join(repo, DEFAULT_OUT);
+  const { code, stderr } = await run(`${base}/scenes`, '--out', out, '--fast');
+  assert.equal(code, 1, stderr);
+  assert.match(stderr, /gitignore/, 'avisa quando a pasta não está ignorada');
+  assert.ok(!existsSync(join(repo, '.gitignore')), 'não altera o repositório');
+  const results = report(out);
+  for (const [w, h] of VIEWPORTS) {
+    const at = (check: string) => results.find((r) => r.check === check && r.where === `${w}x${h}`)!;
+    const hidden = at('Desenho escondido');
+    assert.equal(hidden.status, 'revisar');
+    assert.match(hidden.detail, /Botão que esconde.*-topo\.png/, `${w}: ${hidden.detail}`);
+    assert.match(hidden.detail, /Texto da cena.*-cena-1-fim\.png/, `${w}: ${hidden.detail}`);
+    assert.equal(at('Contraste').status, 'falhou');
+    assert.match(at('Contraste').detail, /Texto escuro sobre/);
   }
 });
 });

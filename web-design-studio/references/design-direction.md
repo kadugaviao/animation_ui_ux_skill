@@ -33,11 +33,13 @@ Quando versões iniciais da `frontend-design` baniram Inter, Roboto e gradiente 
 
 - **Paleta:** 4–6 hex nomeados, idealmente um acento e dois a três neutros. Componentes usam variáveis CSS; nenhum valor solto. Contraste mínimo de 4.5:1 no corpo e 3:1 em títulos grandes.
 - **Tipografia:** no máximo duas famílias, uma display com personalidade ligada ao setor e uma neutra para o corpo. Escala com saltos claros, como 16/24/56 px. Diferencie H1 a H3 por tamanho e peso, não só por cor.
-- **Escolha de fonte:** varie o pareamento por setor no Google Fonts, ou use fontes de fundição fornecidas pelo cliente.
+- **Escolha de fonte:** antes de travar, compare no `DESIGN.md` três direções que difiram em eixos distintos: construção (serifada, sem serifa, slab, manuscrita), contraste (traço uniforme ou modulado) e época ou tom. Trocar uma fonte por outra parecida não conta como direção.
+  - A primeira que vier à cabeça entra marcada como "óbvia do nicho". Ela só vence com um fato do briefing que não valeria para um concorrente do mesmo setor.
+  - Registre em uma linha por que as outras duas perderam.
+  - Dispensa a comparação: marca existente, guia de marca ou fonte escolhida pelo usuário. Fontes de fundição fornecidas pelo cliente têm prioridade sobre o Google Fonts.
 - **Espaço:** múltiplos de 4 ou 8 px. Medidas avulsas como 13 px são erro. Cuidado com especificidade de seletor que anule margens.
 - **Movimento:** curva assinatura, três durações e padrão de entrada.
-- **Não repetir:** se houver `DESIGN.md` de projetos anteriores acessível, não repita a mesma combinação de paleta, fontes e hero.
-- **Projeto existente:** documente o sistema atual e preserve-o; não imponha outro.
+- **Projeto existente:** leia o `DESIGN.md` e o guia de marca deste projeto, documente o sistema atual e preserve-o; não imponha outro. Não consulte projetos passados.
 
 O arquivo segue formato compatível com Google Stitch, legível por qualquer agente.
 

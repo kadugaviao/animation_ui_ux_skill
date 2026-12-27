@@ -44,7 +44,7 @@ Verifique suas ferramentas e use a coluna da direita para o que faltar. Falta de
 
 ## Árvore de decisão: movimento
 
-Pare no primeiro degrau que atende. Para subir, diga o que o anterior não faz.
+Decida por efeito, não por página, e pare no primeiro degrau que atende. Para subir, escreva no `DESIGN.md` o que o anterior não faz naquele efeito, mesmo que a biblioteca já esteja carregada.
 
 1. **Hover, foco ou mudança rápida de estado?** CSS Transitions/Keyframes ou Web Animations API.
 2. **Progresso ou revelação simples ligada ao scroll?** CSS Scroll-Driven Animations (0 KB JS). A cobertura é de cerca de 90%: o conteúdo precisa estar visível e usável sem a animação.
@@ -66,7 +66,7 @@ Pare no primeiro degrau que atende. Para subir, diga o que o anterior não faz.
 Falhou um gate, a etapa não terminou. Nunca marque como aprovado o que não foi verificado.
 
 **Direção visual**
-1. Nenhum JSX, HTML ou CSS de interface antes de existir `DESIGN.md` com 4–6 cores hex nomeadas, no máximo duas famílias tipográficas, espaçamento em múltiplos de 4 ou 8 px e as constantes de movimento.
+1. Nenhum JSX, HTML ou CSS de interface antes de existir `DESIGN.md` com 4–6 cores hex nomeadas, no máximo duas famílias tipográficas, espaçamento em múltiplos de 4 ou 8 px, as constantes de movimento e a comparação de três direções tipográficas (dispensada se a marca ou o usuário já definiu a fonte).
 2. Fontes banidas: `Inter`, `Roboto`, `Arial`, `Space Grotesk`. Exceção: marca existente ou escolha explícita do usuário.
 3. Padrões banidos: gradiente roxo/azul sobre branco; o combo creme + serifada display + terracota; uma única palavra destacada no título; ALL CAPS indiscriminado em rótulos; rótulo decorativo acima de blocos; emoji na interface; card dentro de card; fila simétrica de três cards com ícone em quadrado arredondado; glow ou texto em gradiente que o briefing não peça.
 4. Seções consecutivas variam largura, alinhamento e fundo. Bloco copiado de catálogo é reescrito com as cores, curvas e durações do `DESIGN.md`.
@@ -81,7 +81,7 @@ Falhou um gate, a etapa não terminou. Nunca marque como aprovado o que não foi
 
 **Conteúdo e acessibilidade**
 11. Contraste mínimo de 4.5:1 no corpo e 3:1 em títulos grandes; `:focus` visível por teclado; interação de hover com equivalente no toque.
-12. QA nos 4 viewports obrigatórios: `360x800`, `768x1024`, `1280x720` e `1920x1080`. Zero scroll horizontal. LCP, INP e CLS dentro dos limites de `references/qa-accessibility.md`.
+12. QA nos 4 viewports obrigatórios: `360x800`, `768x1024`, `1280x720` e `1920x1080`. Zero scroll horizontal. LCP, INP e CLS dentro dos limites de `references/qa-accessibility.md`. Com a página parada, nenhum botão ou texto esconde parte de um desenho, inclusive no início, meio e fim de cenas presas.
 13. Código sem truncamento nem placeholder. Texto em voz ativa e sentence case, na perspectiva do usuário; erros dizem o problema e a correção.
 
 **Tokens, licenças e continuidade**
@@ -89,4 +89,6 @@ Falhou um gate, a etapa não terminou. Nunca marque como aprovado o que não foi
 15. Confira a licença antes de adotar lib, modelo ou asset. Três que mordem: GSAP é grátis, mas não é MIT e proíbe uso em editores visuais concorrentes da Webflow; Meshy grátis exige CC BY 4.0; os pesos do Hunyuan3D 2.1 excluem UE, UK e KR.
 16. Ao retomar, o `DESIGN.md` está congelado e o contrato técnico do `HANDOFF.md` vale. Mudar qualquer um exige aprovação do usuário.
 
-Em `scripts/`, só `audit-and-shot.ts` existe. Os arquivos `.md` de `scripts/` e `evals/` são especificações: até serem implementadas, siga o procedimento manual das referências.
+**Arquivos temporários:** capturas, scripts de teste e relatórios ficam em `.tmp/web-design-studio/`, na raiz do projeto do usuário. Não grave em `/tmp`, que muitos ambientes bloqueiam, nem nesta pasta da skill (a exceção é o `npm install` em `scripts/`). Não precisa apagar a pasta: diga na entrega que ela existe. Se o projeto for um repositório git que não ignora `.tmp/`, avise o usuário em vez de alterar o `.gitignore`.
+
+Em `scripts/`, só o `audit-and-shot.ts` está implementado (`visual-checks.ts` é parte dele). Os arquivos `.md` de `scripts/` e `evals/` são especificações: até serem implementadas, siga o procedimento manual das referências.

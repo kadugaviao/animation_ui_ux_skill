@@ -20,7 +20,7 @@ Toda animação relevante combina:
 | Sucesso ou erro | 300–400 ms; erro sem overshoot em interfaces Operate |
 | Consistência | Curva assinatura em 80% das interações |
 
-**Proibido:** `linear` em deslocamento espacial; mudar só `opacity` em mudança de estado relevante; crescer a partir de escala zero (deslize da margem ou parta de escala próxima); deslocar mais de um terço da tela sem keyframe intermediário.
+**Proibido:** `linear` em deslocamento espacial, exceto quando o scroll conduz o progresso da animação (aí a mão do usuário já dá o ritmo, e outra curva descola o movimento do gesto); mudar só `opacity` em mudança de estado relevante; crescer a partir de escala zero (deslize da margem ou parta de escala próxima); deslocar mais de um terço da tela sem keyframe intermediário.
 
 ## 3. Motores
 
@@ -34,7 +34,7 @@ Toda animação relevante combina:
 
 **GSAP:** desde 30/04/2025, após a aquisição pela Webflow, os antigos plugins pagos são gratuitos: ScrollTrigger, ScrollSmoother, MorphSVG, DrawSVG, Flip, MotionPathPlugin, Observer, ScrambleText e o novo SplitText acessível.
 
-**CSS primeiro:** scroll-driven cobre cerca de 70–80% das animações simples sem JavaScript.
+**CSS primeiro, efeito por efeito:** scroll-driven cobre cerca de 70–80% das animações simples sem JavaScript. Uma biblioteca já presente na página não autoriza usá-la nos efeitos que o CSS resolve. Para cada efeito que use biblioteca JS, o `DESIGN.md` diz o que o CSS não consegue fazer **naquele efeito**; "a página já usa GSAP" não é justificativa.
 
 ## 4. Lenis e o loop único
 

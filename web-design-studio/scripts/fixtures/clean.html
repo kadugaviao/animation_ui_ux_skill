@@ -7,12 +7,34 @@ a:focus-visible{outline:3px solid #0a5c36}
 canvas{display:block;width:200px;height:200px}
 .dot{width:16px;height:16px;background:#0a5c36;animation:slide 1s ease-in-out infinite alternate}
 @keyframes slide{to{transform:translateX(40px)}}
+/* Texto legível sobre ilustração, com bordas suavizadas passando por trás das letras. */
+.hero{position:relative;overflow:hidden}.hero>svg{position:absolute;inset:0;width:100%;height:100%}.hero>div{position:relative}
+select{font:16px Georgia,serif;color:#1c2b22;background:transparent;border:2px solid #1c2b22;padding:12px}
+/* Cena presa sem defeito e barra fixa que passa por cima dos desenhos na rolagem. */
+.track{height:300vh;padding:0}.stage{position:sticky;top:0;height:100vh;overflow:hidden}.stage h2{margin:0;padding:32px}
+.stage svg{position:absolute;left:32px;bottom:120px;width:160px;height:120px}
+/* Título com bloco interno largo: a caixa vazia alcança o desenho, as letras não. */
+.wide-title span{display:block;width:100%}.wide-title{position:relative}.wide-title svg{position:absolute;right:0;top:32px;width:110px;height:60px}
+/* Cópia só para leitor de tela: invisível, mas com letras largas o bastante para alcançar o desenho. */
+.wide-title .sr{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap}
+/* Faixa que segue a rolagem com atraso: o texto branco só é medível depois de assentar. */
+.follow{overflow:hidden}.follow div{position:relative;width:230px;background:#f4f7f2;color:#fff}.follow svg{position:absolute;inset:0;width:100%;height:100%}.follow h3{position:relative;margin:0;padding:20px}
+.bar{position:fixed;left:16px;bottom:16px;padding:12px 20px;background:#0a5c36;color:#fff}
 @media (prefers-reduced-motion:reduce){.dot{animation:none}}
 </style></head><body>
-<section><h1>Consultas para cães e gatos</h1><p>Todo o cuidado em um só lugar.</p><a href="#fim">Ver horários</a><div class="dot"></div></section>
+<section class="hero"><svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#cfe6d8" d="M0 0H400V300H0Z"/><path fill="#e9f3d0" d="M-20 90Q90 10 210 80T430 60V310H-20Z"/><circle fill="#f6dca0" cx="150" cy="70" r="46"/></svg>
+<div><h2>Uma biblioteca aberta até tarde</h2><p>Texto corrido, pequeno e legível, atravessando várias curvas da ilustração ao fundo.</p><label>Serviço <select><option>Empréstimo</option><option>Reserva de sala para grupos</option></select></label></div></section>
+<section class="track"><div class="stage"><h2>Cena presa</h2><svg viewBox="0 0 160 120" aria-hidden="true"><g><circle fill="#0a5c36" cx="80" cy="60" r="50"/></g></svg></div></section>
+<section class="wide-title"><h2><i class="sr">Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. Texto falado pelo leitor de tela. </i><span>Novo</span></h2><svg viewBox="0 0 110 60" aria-hidden="true"><g><path fill="#0a5c36" d="M0 0H110V60H0Z"/></g></svg></section>
+<section class="follow"><div id="lag"><svg viewBox="0 0 230 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#0a5c36" d="M0 0H230V70H0Z"/></svg><h3>Segue a rolagem</h3></div></section>
+<a class="bar" href="#fim">Reservar</a>
+<section><h1>Livros para emprestar</h1><p>O acervo inteiro em um só lugar.</p><a href="#fim">Ver horários</a><div class="dot"></div></section>
 <section><canvas id="c"></canvas></section>
 <section id="fim"><h2>Horários</h2><p>De segunda a sábado.</p></section>
 <script>
+const lag=document.getElementById('lag');let seen=0
+const chase=()=>{const goal=matchMedia('(prefers-reduced-motion:reduce)').matches?0:scrollY%90,gap=goal-seen;seen=Math.abs(gap)<.5?goal:seen+gap*.12;lag.style.transform=`translateX(${seen}px)`;if(seen!==goal)requestAnimationFrame(chase)}
+addEventListener('scroll',()=>requestAnimationFrame(chase))
 const c=document.getElementById('c'),dpr=Math.min(devicePixelRatio,1.5);c.width=c.height=200*dpr
 const gl=c.getContext('webgl')
 if(gl){

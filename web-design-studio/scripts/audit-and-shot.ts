@@ -1,10 +1,13 @@
 // Passe técnico da skill: mede uma página nos 4 viewports, salva screenshots e lista falhas.
-// Uso: node audit-and-shot.ts <url> [--out pasta] [--justified lcp,cls,tbt,dpr] [--figma-1440]
+// Uso: node audit-and-shot.ts <url> [--out pasta] [--justified lcp,cls,tbt,dpr] [--figma-1440] [--fast]
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { gzipSync } from 'node:zlib';
 import { AxeBuilder } from '@axe-core/playwright';
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
+import { hiddenDrawings, textContrast } from './visual-checks.ts';
 
 // Espelha references/qa-accessibility.md §1; o teste falha se os dois divergirem.
 export const VIEWPORTS = [[360, 800], [768, 1024], [1280, 720], [1920, 1080]] as const;
@@ -14,8 +17,10 @@ export const LIMITS = {
   tbt: { limit: 200, ceiling: Infinity },
   dpr: { limit: 1.5, ceiling: 2 },
 };
+export const THROTTLE = { downloadKbps: 1600, uploadKbps: 750, latencyMs: 150, cpu: 4, runs: 3 };
+export const DEFAULT_OUT = '.tmp/web-design-studio/audit';
 export type Metric = keyof typeof LIMITS;
-export type Status = 'passou' | 'falhou' | 'exige justificativa' | 'revisar' | 'N/A';
+export type Status = 'passou' | 'falhou' | 'exige justificativa' | 'revisar' | 'info' | 'N/A';
 export type Result = { check: string; where: string; status: Status; detail: string };
 
 export function judge(metric: Metric, value: number, justified: readonly string[]): Status {
@@ -70,11 +75,12 @@ function disableGpu() {
   Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined, configurable: true });
 }
 
-async function open(browser: Browser, url: string, options: BrowserContextOptions, init: () => void = instrument) {
+async function open(browser: Browser, url: string, options: BrowserContextOptions, init: () => void = instrument, prepare?: (page: Page) => Promise<unknown>) {
   const context = await browser.newContext(options);
   await context.addInitScript(init);
   const page = await context.newPage();
   const consoleErrors: string[] = [], pageErrors: string[] = [], glbs: string[] = [];
+  const scripts = new Map<string, Promise<number>>();
   page.on('pageerror', (e) => pageErrors.push(e.message));
   page.on('console', (m) => {
     if (m.type() === 'error' && !m.location().url.endsWith('/favicon.ico')) consoleErrors.push(m.text());
@@ -84,15 +90,17 @@ async function open(browser: Browser, url: string, options: BrowserContextOption
     if (why !== 'net::ERR_ABORTED') consoleErrors.push(`${why} ${r.url()}`);
   });
   page.on('response', async (r) => {
+    if (r.request().resourceType() === 'script') scripts.set(r.url(), r.body().then((b) => gzipSync(b).length, () => 0));
     if (!new URL(r.url()).pathname.endsWith('.glb')) return;
     const size = await r.body().then((b) => b.length, () => 0);
     glbs.push(`${new URL(r.url()).pathname}: ${(size / 1e6).toFixed(2)} MB`);
   });
+  await prepare?.(page);
   const response = await page.goto(url, { waitUntil: 'load' });
   if (response && !response.ok()) throw new Error(`${url} respondeu ${response.status()}`);
   await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {}); // HMR e polling nunca ficam ociosos
   await page.waitForTimeout(1000);
-  return { context, page, consoleErrors, pageErrors, glbs };
+  return { context, page, consoleErrors, pageErrors, glbs, scripts };
 }
 
 const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
@@ -117,7 +125,8 @@ const metrics = (page: Page) => page.evaluate(() => {
     sum += value; last = time; cls = Math.max(cls, sum);
   }
   const tbt = s.tasks.filter(([t]) => t >= fcp).reduce((n, [, d]) => n + Math.max(0, d - 50), 0);
-  return { lcp: s.lcp, cls, tbt };
+  const blocked = s.tasks.reduce((n, [, d]) => n + Math.max(0, d - 50), 0);
+  return { lcp: s.lcp, cls, tbt, blocked };
 });
 
 const overflow = (page: Page, width: number) => page.evaluate((w) => {
@@ -219,7 +228,7 @@ async function auditCanvases(page: Page, where: string, justified: readonly stri
   return out;
 }
 
-export async function audit(url: string, outDir: string, justified: readonly string[] = [], figma1440 = false): Promise<Result[]> {
+export async function audit(url: string, outDir: string, justified: readonly string[] = [], { figma1440 = false, fast = false } = {}): Promise<Result[]> {
   mkdirSync(outDir, { recursive: true });
   const results: Result[] = [];
   const add = (check: string, where: string, status: Status, detail = '') => results.push({ check, where, status, detail });
@@ -228,8 +237,9 @@ export async function audit(url: string, outDir: string, justified: readonly str
   try {
     let usesWebgl = false;
     const glbs = new Set<string>();
-    for (const [w, height] of VIEWPORTS) {
-      const [width, h] = figma1440 && w === 1920 ? [1440, 900] : [w, height];
+    let jsWeight: number[] = [];
+    const viewports = VIEWPORTS.map(([w, h]) => (figma1440 && w === 1920 ? [1440, 900] : [w, h]));
+    for (const [width, h] of viewports) {
       const where = `${width}x${h}`;
       const mobile = width === 360;
       const p = await open(browser, url, {
@@ -254,24 +264,63 @@ export async function audit(url: string, outDir: string, justified: readonly str
 
       usesWebgl ||= await page.evaluate(() => window.__audit.webgl);
 
-      const axe = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-      const bad = axe.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')));
-      const unsure = axe.incomplete.flatMap((v) => v.nodes.map((n) => n.target.join(' ')));
-      add('Contraste', where, bad.length ? 'falhou' : unsure.length ? 'revisar' : 'passou',
-        bad.length ? list(bad) : unsure.length ? `fundo não calculável: ${list(unsure)}` : '');
-
-      if (width === 1280) {
-        const problems = await content(page);
-        add('Conteúdo', where, problems.length ? 'falhou' : 'passou', list(problems));
-        const focus = await invisibleFocus(page);
-        add('Foco por teclado', where, focus.bad.length ? 'falhou' : focus.total ? 'passou' : 'N/A',
-          focus.bad.length ? `sem indicação visível: ${list(focus.bad)}` : `${focus.total} elementos percorridos`);
-      }
+      if (width === 1280) jsWeight = await Promise.all(p.scripts.values());
       p.glbs.forEach((g) => glbs.add(g));
       await p.context.close();
     }
 
+    add('Peso de JS', '1280x720', 'info', `${(jsWeight.reduce((n, b) => n + b, 0) / 1024).toFixed(0)} KB gzip em ${jsWeight.length} arquivo(s), sem contar script embutido no HTML`);
+
+    if (fast) add('Celular com rede e CPU limitadas', '360x800', 'N/A', 'pulado por --fast');
+    else {
+      const runs: { lcp: number; tbt: number; blocked: number }[] = [];
+      for (let i = 0; i < THROTTLE.runs; i++) {
+        // Contexto novo e cache desligado: cada execução é uma primeira visita.
+        const p = await open(browser, url, { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }, instrument, async (page) => {
+          const cdp = await page.context().newCDPSession(page);
+          await cdp.send('Network.enable');
+          await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+          await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: THROTTLE.latencyMs, downloadThroughput: THROTTLE.downloadKbps * 125, uploadThroughput: THROTTLE.uploadKbps * 125 });
+          await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE.cpu });
+        });
+        runs.push(await metrics(p.page));
+        await p.context.close();
+      }
+      const median = (key: 'lcp' | 'tbt' | 'blocked') => runs.map((r) => r[key]).sort((a, b) => a - b)[runs.length >> 1];
+      const where = '360x800, 4G lenta e CPU 4x';
+      add('LCP', where, median('lcp') ? judge('lcp', median('lcp'), justified) : 'revisar', `${Math.round(median('lcp'))} ms (mediana de ${runs.map((r) => Math.round(r.lcp)).join(', ')})`);
+      add('TBT (proxy de INP)', where, judge('tbt', median('tbt'), justified), `${Math.round(median('tbt'))} ms; ${Math.round(median('blocked'))} ms contando antes do primeiro conteúdo`);
+    }
+
     // Daqui em diante nada mede tempo de carga, então pode rodar em paralelo.
+    const appearance = async ([width, height]: number[]) => {
+      const where = `${width}x${height}`;
+      const { context, page } = await open(browser, url, { viewport: { width, height }, hasTouch: width === 360 });
+      await walk(page, height);
+      const { findings, scenes } = await hiddenDrawings(page, outDir, where);
+      add('Desenho escondido', where, findings.length ? 'revisar' : 'passou', list(findings.map((f) => f.detail)));
+      if (scenes.length) add('Cena presa', where, 'revisar', `confira início, meio e fim: ${scenes.join(', ')}`);
+
+      await scrollTo(page, 0);
+      const axe = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+      const bad = axe.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')));
+      const unsure = axe.incomplete.flatMap((v) => v.nodes.map((n) => n.target.join(' ')));
+      if (width === 1280) {
+        const problems = await content(page);
+        add('Conteúdo', where, problems.length ? 'falhou' : 'passou', list(problems));
+      }
+      const measured = await textContrast(page, unsure);
+      const failed = [...bad, ...measured.filter((f) => f.level === 'falhou').map((f) => f.detail)];
+      add('Contraste', where, failed.length ? 'falhou' : measured.length ? 'revisar' : 'passou',
+        failed.length ? list(failed) : measured.length ? list(measured.map((f) => f.detail)) : unsure.length ? `${unsure.length} texto(s) medidos por pixel` : '');
+      if (width === 1280) {
+        await scrollTo(page, 0);
+        const focus = await invisibleFocus(page);
+        add('Foco por teclado', where, focus.bad.length ? 'falhou' : focus.total ? 'passou' : 'N/A',
+          focus.bad.length ? `sem indicação visível: ${list(focus.bad)}` : `${focus.total} elementos percorridos`);
+      }
+      await context.close();
+    };
     const canvases = async () => {
       // Sem isMobile: com overflow, o zoom automático do mobile deixaria o canvas sempre visível. dpr 3 expõe canvas sem teto.
       const p = await open(browser, url, { viewport: { width: 360, height: 800 }, deviceScaleFactor: 3 });
@@ -308,7 +357,7 @@ export async function audit(url: string, outDir: string, justified: readonly str
       add('Sem WebGL', '1280x720', pageErrors.length ? 'falhou' : 'revisar', pageErrors.length ? list(pageErrors) : 'confira o fallback em no-webgl.png');
       await context.close();
     };
-    await Promise.all([canvases(), reducedMotion(), withoutWebgl()]);
+    await Promise.all([...viewports.map(appearance), canvases(), reducedMotion(), withoutWebgl()]);
     add('Peso do GLB', 'página', glbs.size ? 'revisar' : 'N/A', glbs.size ? `compare com a categoria: ${list([...glbs])}` : 'nenhum .glb carregado');
   } finally {
     await browser.close();
@@ -320,17 +369,22 @@ export async function audit(url: string, outDir: string, justified: readonly str
 const blocks = (r: Result) => r.status === 'falhou' || r.status === 'exige justificativa';
 
 async function main() {
-  const usage = 'Uso: node audit-and-shot.ts <url http(s)> [--out pasta] [--justified lcp,cls,tbt,dpr] [--figma-1440]';
+  const usage = 'Uso: node audit-and-shot.ts <url http(s)> [--out pasta] [--justified lcp,cls,tbt,dpr] [--figma-1440] [--fast]';
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { out: { type: 'string', default: 'audit-output' }, justified: { type: 'string', default: '' }, 'figma-1440': { type: 'boolean', default: false } },
+    options: { out: { type: 'string', default: DEFAULT_OUT }, justified: { type: 'string', default: '' }, 'figma-1440': { type: 'boolean', default: false }, fast: { type: 'boolean', default: false } },
   });
   const justified = values.justified.split(',').filter(Boolean);
   if (positionals.length !== 1 || !/^https?:\/\//.test(positionals[0]) || justified.some((j) => !(j in LIMITS))) throw new Error(usage);
-  const results = await audit(positionals[0], values.out, justified, values['figma-1440']);
+  const began = Date.now();
+  const results = await audit(positionals[0], values.out, justified, { figma1440: values['figma-1440'], fast: values.fast });
   for (const r of results) console.log(`${r.status.toUpperCase().padEnd(20)} ${r.check} [${r.where}] ${r.detail}`);
   const n = results.filter(blocks).length;
-  console.log(`\n${n ? `${n} item(ns) bloqueiam a entrega` : 'Nada bloqueia a entrega'}; ${results.filter((r) => r.status === 'revisar').length} para revisar. Evidências em ${values.out}/`);
+  console.log(`\n${n ? `${n} item(ns) bloqueiam a entrega` : 'Nada bloqueia a entrega'}; ${results.filter((r) => r.status === 'revisar').length} para revisar. Evidências em ${values.out}/ (${Math.round((Date.now() - began) / 1000)} s)`);
+  // 1 = dentro de um repositório e não ignorado; 0 = ignorado; 128 = fora de repositório.
+  if (spawnSync('git', ['check-ignore', '-q', 'report.json'], { cwd: values.out }).status === 1) {
+    console.warn(`Aviso: ${values.out}/ não está no .gitignore deste repositório. Nada foi alterado; inclua a pasta ou não a commite.`);
+  }
   process.exitCode = n ? 1 : 0;
 }
 
