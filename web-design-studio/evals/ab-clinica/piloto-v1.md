@@ -15,7 +15,7 @@
 |---|---|---|
 | Itens que bloqueiam | 0 | 0 |
 | Pior LCP / CLS / TBT, sem throttling | 108 ms / 0,002 / 0 ms | 120 ms / 0,001 / 0 ms |
-| JS gzip | 76 KB | 121 KB (GSAP + ScrollTrigger) |
+| JS gzip | 74 KiB | 118 KiB (GSAP + ScrollTrigger) |
 | Cores hex no CSS | 29 | 6 |
 | Desenho escondido por botão parado | Sim (1280×720, 1366×768 e outros) | Não encontrado |
 | Fontes | Sansita + Asap | Sansita + Asap |
