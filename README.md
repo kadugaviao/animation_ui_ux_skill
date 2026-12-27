@@ -72,7 +72,7 @@ A v3 responde às falhas da v2: instruções mais curtas, menos dependência do 
 2. Repetir o pedido usado na v2, para ver se a v3 melhorou no mesmo caso.
 3. Testar a skill em outros agentes e em tarefas com 3D.
 
-Também há ideias de automação em estudo, como extrair um `DESIGN.md` de um site existente e otimizar imagens e modelos 3D. Elas estão descritas em [`scripts/`](web-design-studio/scripts/), mas ainda não foram implementadas e dependem do resultado dos testes.
+Também há ideias de automação em estudo, como extrair um `DESIGN.md` de um site existente e otimizar modelos 3D. Elas estão descritas em [`scripts/`](web-design-studio/scripts/), mas ainda não foram implementadas e dependem do resultado dos testes.
 
 ## Estrutura
 
