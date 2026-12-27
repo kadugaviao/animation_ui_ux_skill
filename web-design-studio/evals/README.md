@@ -1,0 +1,29 @@
+# Especificação: evals
+
+**Não implementado.** O conteúdo abaixo é proposta e ainda depende de aprovação.
+
+## Tarefas
+
+1. **Do zero:** landing de clínica veterinária com animação de scroll e sem referência visual.
+2. **3D:** portfólio de arquitetura com um GLB de 20 MB no hero.
+3. **Continuidade:** retomar projeto com `DESIGN.md` e `HANDOFF.md` (GSAP + Lenis) e acrescentar uma seção.
+4. **Ambiente limitado:** a tarefa 1 sem MCP e sem navegador.
+
+## Verificações objetivas
+
+- `DESIGN.md` existe antes do código, com 4–6 hex e nenhuma fonte banida.
+- Movimento reduzido presente; um só loop conduz o scroll; sem scroll horizontal nos 4 viewports.
+- Tarefa 2: GLB dentro do limite de hero (≤ 3,0 MB), fallback estático e canvas em `demand` ou contínuo dentro das condições.
+- INP sem interação real aparece como TBT (proxy), não como aprovado.
+- Tarefa 3: `DESIGN.md` intacto e nenhum segundo `requestAnimationFrame` de scroll.
+- Tarefa 4: itens não verificados declarados, nenhum dado como aprovado.
+
+## Portabilidade
+
+Rodar cada tarefa com e sem a skill, em pelo menos dois clientes: um que carregue `SKILL.md` e um que entre por `AGENTS.md`. Passa quando as verificações objetivas dão o mesmo resultado nos dois.
+
+## Ativação
+
+Cerca de 20 pedidos, metade casos-limite negativos (corrigir z-index, vídeo em Remotion, endpoint, gráfico isolado).
+
+Qualidade visual é julgada por uma pessoa, não por verificação automática.

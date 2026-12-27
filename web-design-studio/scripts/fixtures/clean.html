@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Limpa</title>
+<style>
+body{margin:0;font:16px/1.5 Georgia,serif;color:#1c2b22;background:#f4f7f2}
+section{padding:32px;min-height:700px}
+a:focus-visible{outline:3px solid #0a5c36}
+canvas{display:block;width:200px;height:200px}
+.dot{width:16px;height:16px;background:#0a5c36;animation:slide 1s ease-in-out infinite alternate}
+@keyframes slide{to{transform:translateX(40px)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+</style></head><body>
+<section><h1>Consultas para cães e gatos</h1><p>Todo o cuidado em um só lugar.</p><a href="#fim">Ver horários</a><div class="dot"></div></section>
+<section><canvas id="c"></canvas></section>
+<section id="fim"><h2>Horários</h2><p>De segunda a sábado.</p></section>
+<script>
+const c=document.getElementById('c'),dpr=Math.min(devicePixelRatio,1.5);c.width=c.height=200*dpr
+const gl=c.getContext('webgl')
+if(gl){
+  let on=false,id=0
+  const draw=t=>{gl.clearColor(0,.4+.2*Math.sin(t/300),.2,1);gl.clear(gl.COLOR_BUFFER_BIT)}
+  const loop=t=>{draw(t);id=requestAnimationFrame(loop)}
+  const sync=()=>{cancelAnimationFrame(id);if(on&&document.visibilityState==='visible')id=requestAnimationFrame(loop)}
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)draw(0)
+  else{new IntersectionObserver(([e])=>{on=e.isIntersecting;sync()}).observe(c);document.addEventListener('visibilitychange',sync)}
+}
+</script></body></html>

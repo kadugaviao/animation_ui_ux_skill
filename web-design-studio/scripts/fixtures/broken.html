@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Defeitos</title>
+<style>
+body{margin:0;font:16px/1.5 Georgia,serif;color:#1c2b22;background:#fff}
+section{padding:32px;min-height:700px}
+a{color:#1c2b22}a:focus{outline:none}
+.pale{color:#ccc}.wide{width:2200px;height:10px;background:#0a5c36}
+canvas{display:block;width:200px;height:200px}
+.dot{width:16px;height:16px;background:#0a5c36;animation:slide 1s infinite alternate}
+@keyframes slide{to{transform:translateX(40px)}}
+</style></head><body>
+<div id="push"></div>
+<section><h1>Título</h1><p class="pale">Lorem ipsum dolor</p><a href="#x">Link</a><div class="wide"></div><div class="dot"></div></section>
+<section><canvas id="c"></canvas></section><section id="vazia"></section>
+<script>
+const c=document.getElementById('c');c.width=c.height=200*devicePixelRatio
+const gl=c.getContext('webgl')
+;(function loop(){gl.clear(gl.COLOR_BUFFER_BIT);requestAnimationFrame(loop)})()
+setTimeout(()=>{document.getElementById('push').style.height='400px'},400)
+setTimeout(()=>{const end=performance.now()+500;while(performance.now()<end);},600)
+console.error('erro plantado')
+</script></body></html>

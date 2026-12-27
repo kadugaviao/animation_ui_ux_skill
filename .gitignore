@@ -1,0 +1,12 @@
+node_modules/
+
+# Saída do audit-and-shot e do Playwright
+audit-output*/
+test-results/
+playwright-report/
+
+# Temporários
+tmp/
+*.tmp
+*.log
+.DS_Store
